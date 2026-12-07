@@ -3,9 +3,9 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
-// GitHub Pages serves the app from /<repo>/
+// GitHub Pages serves the app from /<repo>/ — CI sets BASE_PATH from the repo name.
 export default defineConfig({
-  base: '/whiteboard/',
+  base: process.env.BASE_PATH ?? '/vibeboard/',
   plugins: [
     react(),
     tailwindcss(),

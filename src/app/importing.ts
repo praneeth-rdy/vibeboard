@@ -1,0 +1,41 @@
+import type { El, Pt } from '../model/types'
+import { getState } from '../model/store'
+import { placeElements, zoomToSelection } from '../model/commands'
+import { importFile, importText, type ImportResult } from '../io/import'
+import { toast } from '../ui/Toast'
+
+function addToBoard(res: ImportResult, at?: Pt) {
+  const els: El[] = res.elements
+  if (!els.length) {
+    toast('Nothing to import in that file', 'error')
+    return false
+  }
+  placeElements(els, at)
+  getState().addElements(els)
+  if (!at) zoomToSelection()
+  const dropped = res.kind === 'doc' && res.dropped ? ` (${res.dropped} invalid skipped)` : ''
+  toast(`Imported ${els.length} element${els.length === 1 ? '' : 's'}${dropped}`, 'success')
+  return true
+}
+
+/** Import a file's contents into the open board. */
+export async function importIntoBoard(file: File, at?: Pt) {
+  try {
+    return addToBoard(await importFile(file), at)
+  } catch (e) {
+    toast((e as Error).message || 'Import failed', 'error')
+    return false
+  }
+}
+
+/** Import pasted text (JSON / XML / Mermaid). Returns false if the text isn't an importable format. */
+export async function importTextIntoBoard(text: string, at?: Pt) {
+  try {
+    const res = await importText(text)
+    if (!res) return false
+    return addToBoard(res, at)
+  } catch (e) {
+    toast((e as Error).message || 'Import failed', 'error')
+    return true
+  }
+}

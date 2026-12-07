@@ -1,0 +1,98 @@
+import { useEffect, useState } from 'react'
+import { useBoard } from '../model/store'
+import { loadBoard } from '../persistence/db'
+import { startAutosave } from '../persistence/autosave'
+import { Canvas } from '../canvas/Canvas'
+import { Toolbar } from '../ui/Toolbar'
+import { StylePanel } from '../ui/StylePanel'
+import { Minimap, TopBar, ZoomControls } from '../ui/Chrome'
+import { Dialogs } from '../ui/Dialogs'
+import { useBoardShortcuts } from './shortcuts'
+import { useUi, screenToWorld } from '../canvas/ui'
+import { importIntoBoard } from './importing'
+import { zoomToFit } from '../model/commands'
+import { navigate } from './App'
+import { BRAND_NAME } from '../brand'
+
+export function BoardPage({ id }: { id: string }) {
+  const [state, setState] = useState<'loading' | 'ready' | 'missing'>('loading')
+  const [dragOver, setDragOver] = useState(false)
+  const name = useBoard((s) => s.name)
+  useBoardShortcuts()
+
+  useEffect(() => {
+    let stop: (() => void) | undefined
+    let alive = true
+    loadBoard(id).then((b) => {
+      if (!alive) return
+      if (!b) return setState('missing')
+      useBoard.getState().load({ ...b.doc, id, name: b.meta.name })
+      const fresh = b.doc.viewport.x === 0 && b.doc.viewport.y === 0 && b.doc.viewport.zoom === 1
+      setState('ready')
+      // centre new / unvisited boards once the canvas has measured itself
+      requestAnimationFrame(() => {
+        if (fresh) {
+          if (b.doc.order.length) zoomToFit()
+          else {
+            const { size } = useUi.getState()
+            useBoard.getState().setViewport({ x: size.w / 2, y: size.h / 2 })
+          }
+        }
+      })
+      stop = startAutosave()
+    })
+    return () => {
+      alive = false
+      stop?.()
+    }
+  }, [id])
+
+  useEffect(() => {
+    document.title = name ? `${name} · ${BRAND_NAME}` : BRAND_NAME
+  }, [name])
+
+  if (state === 'missing')
+    return (
+      <div className="flex h-full flex-col items-center justify-center gap-3">
+        <div className="text-5xl">🫥</div>
+        <div className="text-lg font-semibold">This board doesn't exist in this browser.</div>
+        <button className="chip" onClick={() => navigate('#/')}>
+          Back to boards
+        </button>
+      </div>
+    )
+  if (state === 'loading') return null
+
+  return (
+    <div
+      className="relative h-full w-full overflow-hidden"
+      onDragOver={(e) => {
+        if (e.dataTransfer.types.includes('Files')) {
+          e.preventDefault()
+          setDragOver(true)
+        }
+      }}
+      onDragLeave={(e) => e.currentTarget === e.target && setDragOver(false)}
+      onDrop={async (e) => {
+        e.preventDefault()
+        setDragOver(false)
+        const r = e.currentTarget.getBoundingClientRect()
+        const at = screenToWorld({ x: e.clientX - r.left, y: e.clientY - r.top }, useBoard.getState().viewport)
+        for (const f of e.dataTransfer.files) await importIntoBoard(f, at)
+      }}
+    >
+      <Canvas />
+      <TopBar />
+      <Toolbar />
+      <StylePanel />
+      <ZoomControls />
+      <Minimap />
+      <Dialogs />
+      {dragOver && (
+        <div className="pointer-events-none absolute inset-3 z-40 flex items-center justify-center rounded-3xl border-2 border-dashed border-[#7C5CFF] bg-[#7C5CFF]/10 text-lg font-semibold text-[#7C5CFF]">
+          Drop to import ✨
+        </div>
+      )}
+    </div>
+  )
+}

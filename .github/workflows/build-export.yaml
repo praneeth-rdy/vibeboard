@@ -1,0 +1,44 @@
+# Builds the app and publishes dist/ to the `build` branch (serve GitHub Pages from that branch).
+name: Build and export the static build to a branch
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-export:
+    name: Build and export the site to the `build` branch
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: build-branch-export
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Build
+        run: npm run build
+        env:
+          # Pages serves project sites from /<repo>/
+          BASE_PATH: /${{ github.event.repository.name }}/
+      - name: Publish dist/ to the build branch
+        id: export
+        uses: praneeth-rdy/static-build-export-action@main
+        with:
+          skip-build: 'true'
+          build-dir: dist
+          branch: build
+          # A PAT (repo secret TOKEN) makes the push trigger the branch-based Pages build;
+          # pushes made with the automatic token do not. Falls back to the automatic token.
+          token: ${{ secrets.TOKEN || github.token }}
