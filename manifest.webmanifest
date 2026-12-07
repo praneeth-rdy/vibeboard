@@ -1,0 +1,1 @@
+{"name":"vibeboard","short_name":"vibeboard","description":"Infinite whiteboard for brainstorms, diagrams, schemas & mind maps. Runs fully in your browser.","start_url":"/vibeboard/","display":"standalone","background_color":"#0E0E14","theme_color":"#7C5CFF","lang":"en","scope":"/vibeboard/","icons":[{"src":"favicon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]}
