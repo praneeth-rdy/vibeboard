@@ -50,4 +50,4 @@ URLs are plain paths (`/<repo>/b/<board-id>`), with no `#`. Pages has no rewrite
 
 vibeboard is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). You may use, modify and share it for any noncommercial purpose, including personal projects, research, education, and charitable or government organisations. Commercial use is not permitted. If you want to use it commercially, contact the author about a separate licence.
 
-Third-party libraries and fonts keep their own licences: npm dependencies are mostly MIT, and the bundled IBM Plex and Caveat fonts are under the SIL Open Font License.
+Third-party libraries and fonts keep their own licences: the runtime npm dependencies are MIT, ISC or Apache-2.0, and the bundled IBM Plex and Caveat fonts are under the SIL Open Font License.
