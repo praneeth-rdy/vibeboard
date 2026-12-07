@@ -6,6 +6,25 @@ import { copyFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import type { Plugin } from 'vite'
 
+// Google Tag Manager, injected into production builds only so local development isn't tracked.
+// Override with GTM_ID=GTM-XXXX at build time, or set GTM_ID= (empty) to build without it.
+const GTM_ID = process.env.GTM_ID ?? 'GTM-KTK5L3W4'
+const tagManager = (): Plugin => ({
+  name: 'google-tag-manager',
+  apply: 'build',
+  transformIndexHtml() {
+    if (!/^GTM-[A-Z0-9]+$/.test(GTM_ID)) return []
+    return [
+      {
+        tag: 'script',
+        injectTo: 'head-prepend',
+        children: `window.dataLayer=window.dataLayer||[];window.dataLayer.push({'gtm.start':Date.now(),event:'gtm.js'});`,
+      },
+      { tag: 'script', injectTo: 'head-prepend', attrs: { async: true, src: `https://www.googletagmanager.com/gtm.js?id=${GTM_ID}` } },
+    ]
+  },
+})
+
 // GitHub Pages has no rewrites: it serves 404.html for unknown paths, so ship the app shell
 // as 404.html too and deep links like /vibeboard/b/:id survive a refresh.
 const pagesSpaFallback = (): Plugin => {
@@ -28,6 +47,7 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    tagManager(),
     pagesSpaFallback(),
     VitePWA({
       registerType: 'autoUpdate',
