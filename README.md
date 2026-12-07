@@ -45,3 +45,9 @@ URLs are plain paths (`/<repo>/b/<board-id>`), with no `#`. Pages has no rewrite
 ## File format
 
 `*.vibeboard.json` holds `{ type: "vibeboard", version: 1, name, settings, elements: [...] }`, with elements in back-to-front order. The XML export maps the same document losslessly: `t="n"` marks numbers, `t="b"` booleans, `t="a"` arrays of `<i>`, and `t="o"` objects. See `src/model/types.ts` for the element schema.
+
+## License
+
+vibeboard is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). You may use, modify and share it for any noncommercial purpose, including personal projects, research, education, and charitable or government organisations. Commercial use is not permitted. If you want to use it commercially, contact the author about a separate licence.
+
+Third-party libraries and fonts keep their own licences: npm dependencies are mostly MIT, and the bundled IBM Plex and Caveat fonts are under the SIL Open Font License.
