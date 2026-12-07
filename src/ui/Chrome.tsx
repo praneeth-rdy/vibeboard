@@ -50,7 +50,7 @@ export function TopBar() {
 
   return (
     <>
-      <div data-ui className="panel absolute top-3 left-3 z-30 flex items-center gap-1 rounded-2xl p-1.5 pr-2">
+      <div data-ui className="panel absolute top-3 left-3 z-30 flex items-center gap-1 rounded-xl p-1 pr-2">
         <Popover
           className="w-64"
           trigger={(_, toggle) => (
@@ -66,13 +66,13 @@ export function TopBar() {
             }
             return (
               <div className="flex flex-col">
-                {item(<ArrowLeft size={16} />, 'All boards', run(() => navigate('#/')))}
-                {item(<Plus size={16} />, 'New board', run(async () => navigate(`#/b/${await createBoard()}`)))}
+                {item(<ArrowLeft size={16} />, 'All boards', run(() => navigate('/')))}
+                {item(<Plus size={16} />, 'New board', run(async () => navigate(`/b/${await createBoard()}`)))}
                 <div className="my-1 h-px bg-[var(--border)]" />
                 {item(<LayoutTemplate size={16} />, 'Insert template…', run(() => set({ panel: 'templates' })))}
-                {item(<Upload size={16} />, 'Import file…', run(() => set({ panel: 'import' })), '⌘O')}
+                {item(<Download size={16} />, 'Import file…', run(() => set({ panel: 'import' })), '⌘O')}
                 {item(<FileCode size={16} />, 'Import Mermaid…', run(() => set({ panel: 'mermaid' })))}
-                {item(<Download size={16} />, 'Export…', run(() => set({ panel: 'export' })), '⇧⌘E')}
+                {item(<Upload size={16} />, 'Export…', run(() => set({ panel: 'export' })), '⇧⌘E')}
                 <div className="my-1 h-px bg-[var(--border)]" />
                 {item(<Grid3x3 size={16} />, `Grid: ${grid}`, () => setSettings({ grid: grid === 'dots' ? 'lines' : grid === 'lines' ? 'none' : 'dots' }))}
                 {item(<Magnet size={16} />, `Snap to grid: ${snap ? 'on' : 'off'}`, () => setSettings({ snap: !snap }))}
@@ -91,13 +91,13 @@ export function TopBar() {
             )
           }}
         </Popover>
-        <button className="flex items-center gap-1.5 rounded-xl px-1.5 py-1 hover:bg-[var(--hover)]" onClick={() => navigate('#/')} aria-label="All boards">
-          <Logo size={24} />
-          <Wordmark className="hidden text-[15px] lg:inline" />
+        <button className="flex items-center gap-1.5 rounded-xl px-1.5 py-1 hover:bg-[var(--hover)]" onClick={() => navigate('/')} aria-label="All boards">
+          <Logo size={22} />
+          <Wordmark className="hidden text-[14px] lg:inline" />
         </button>
         <span className="mx-1 hidden h-5 w-px bg-[var(--border)] sm:block" />
         <input
-          className="hidden w-44 rounded-lg bg-transparent px-1.5 py-1 text-sm font-semibold outline-none hover:bg-[var(--hover)] focus:bg-[var(--hover)] sm:block"
+          className="hidden w-44 rounded-md bg-transparent px-1.5 py-1 text-[13px] font-medium outline-none hover:bg-[var(--hover)] focus:bg-[var(--hover)] sm:block"
           value={name}
           onChange={(e) => setName(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
@@ -105,16 +105,11 @@ export function TopBar() {
         />
       </div>
       <div data-ui className="absolute top-3 right-3 z-30 flex items-center gap-2">
-        <Tip label="Import (⌘O)">
-          <button className="panel tool-btn h-10 w-10 rounded-2xl" onClick={() => set({ panel: 'import' })} aria-label="Import">
-            <Upload size={17} />
-          </button>
-        </Tip>
-        <button
-          className="flex h-10 items-center gap-2 rounded-2xl bg-gradient-to-r from-[#7C5CFF] to-[#FF4FD8] px-4 text-sm font-semibold text-white shadow-[0_8px_20px_-8px_rgba(124,92,255,0.9)] transition-transform hover:scale-[1.03] active:scale-95"
-          onClick={() => set({ panel: 'export' })}
-        >
-          <Download size={16} /> Export
+        <button className="btn-secondary shadow-[var(--shadow)]" onClick={() => set({ panel: 'import' })} title="Import (⌘O)">
+          <Download size={15} /> Import
+        </button>
+        <button className="btn-primary shadow-[var(--shadow)]" onClick={() => set({ panel: 'export' })} title="Export (⇧⌘E)">
+          <Upload size={15} /> Export
         </button>
       </div>
     </>
@@ -130,11 +125,11 @@ export function ZoomControls() {
   const size = useUi((s) => s.size)
   return (
     <div data-ui className="absolute bottom-3 left-3 z-20 flex gap-2">
-      <div className="panel flex items-center gap-0.5 rounded-2xl p-1">
+      <div className="panel flex items-center gap-0.5 rounded-xl p-1">
         <button className="tool-btn h-8 w-8" onClick={() => zoomBy(1 / 1.2)} aria-label="Zoom out" title="Zoom out (⌘-)">
           <ZoomOut size={16} />
         </button>
-        <button className="min-w-14 rounded-lg px-1 text-xs font-semibold tabular-nums hover:bg-[var(--hover)]" onClick={() => zoomAt({ x: size.w / 2, y: size.h / 2 }, 1)} title="Reset to 100% (⌘0)">
+        <button className="min-w-14 rounded-md px-1 text-xs font-medium tabular-nums hover:bg-[var(--hover)]" onClick={() => zoomAt({ x: size.w / 2, y: size.h / 2 }, 1)} title="Reset to 100% (⌘0)">
           {Math.round(zoom * 100)}%
         </button>
         <button className="tool-btn h-8 w-8" onClick={() => zoomBy(1.2)} aria-label="Zoom in" title="Zoom in (⌘+)">
@@ -144,7 +139,7 @@ export function ZoomControls() {
           <Maximize size={15} />
         </button>
       </div>
-      <div className="panel flex items-center gap-0.5 rounded-2xl p-1">
+      <div className="panel flex items-center gap-0.5 rounded-xl p-1">
         <button className="tool-btn h-8 w-8" onClick={undo} disabled={!canUndo} aria-label="Undo" title="Undo (⌘Z)">
           <Undo2 size={16} />
         </button>
@@ -184,7 +179,7 @@ export function Minimap() {
   return (
     <div data-ui className="absolute right-3 bottom-3 z-20 flex flex-col items-end gap-2">
       {show.on && (
-        <div className="panel pop overflow-hidden rounded-2xl">
+        <div className="panel pop overflow-hidden rounded-xl">
           <svg
             width={MM_W}
             height={MM_H}
@@ -206,20 +201,20 @@ export function Minimap() {
                   width={Math.max(1.5, b.w * k)}
                   height={Math.max(1.5, b.h * k)}
                   rx={1}
-                  fill={el.type === 'frame' ? 'none' : el.type === 'sticky' ? el.style.fill : '#7C5CFF'}
-                  fillOpacity={el.type === 'sticky' ? 1 : 0.35}
-                  stroke={el.type === 'frame' ? '#868E96' : 'none'}
+                  fill={el.type === 'frame' ? 'none' : el.type === 'sticky' ? el.style.fill : 'var(--muted)'}
+                  fillOpacity={el.type === 'sticky' ? 1 : 0.4}
+                  stroke={el.type === 'frame' ? 'var(--muted)' : 'none'}
                   strokeWidth={0.75}
                 />
               ) : null,
             )}
-            <rect x={view.x * k + ox} y={view.y * k + oy} width={view.w * k} height={view.h * k} rx={3} fill="#FF4FD8" fillOpacity={0.08} stroke="#FF4FD8" strokeWidth={1.5} />
+            <rect x={view.x * k + ox} y={view.y * k + oy} width={view.w * k} height={view.h * k} rx={2} fill="var(--accent)" fillOpacity={0.06} stroke="var(--accent)" strokeWidth={1.25} />
           </svg>
         </div>
       )}
       <Tip label={show.on ? 'Hide minimap' : 'Show minimap'}>
-        <button className="panel tool-btn h-10 w-10 rounded-2xl" data-active={show.on} onClick={show.toggle} aria-label="Toggle minimap">
-          <MapIcon size={17} />
+        <button className="panel tool-btn h-9 w-9 rounded-xl" data-active={show.on} onClick={show.toggle} aria-label="Toggle minimap">
+          <MapIcon size={16} />
         </button>
       </Tip>
     </div>

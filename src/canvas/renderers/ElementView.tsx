@@ -33,8 +33,8 @@ export interface ViewProps {
   editingField?: string | null
 }
 
-export const ACCENT = '#7C5CFF'
-const MUTED = '#868E96'
+export const ACCENT = '#2E4A9E'
+const MUTED = '#7A7D85'
 
 /* ------------------------------------------------------------------ */
 
@@ -124,9 +124,9 @@ function Sticky({ el, mode, editingField }: ViewProps & { el: StickyEl }) {
   const { w, h, style } = el
   return (
     <>
-      <path d={`M3,6 H${w + 2} V${h + 5} H3 Z`} fill="#000" opacity={0.08} />
+      <path d={`M1,3 H${w + 1} V${h + 2} H1 Z`} fill="#000" opacity={0.05} />
       <path d={`M0,0 H${w} V${h - 18} L${w - 18},${h} H0 Z`} fill={style.fill} />
-      <path d={`M${w},${h - 18} L${w - 18},${h - 18} L${w - 18},${h} Z`} fill="#000" opacity={0.12} />
+      <path d={`M${w},${h - 18} L${w - 18},${h - 18} L${w - 18},${h} Z`} fill="#000" opacity={0.07} />
       {mode === 'live' && !el.text && editingField !== 'text' && (
         <text x={16} y={30} fontFamily={FONT_FAMILY[style.font]} fontSize={style.fontSize * fontScale(style.font)} fill="#000" opacity={0.25} style={{ pointerEvents: 'none' }}>
           Double-click to write…
@@ -154,7 +154,7 @@ function Connector({ el, els, mode, logic, editingField }: ViewProps & { el: Con
   let { style } = el
   // logic wires light up when high
   const src = el.start ? els[el.start.id] : undefined
-  if (src?.type === 'logic' && logic?.get(src.id)) style = { ...style, stroke: '#12B886' }
+  if (src?.type === 'logic' && logic?.get(src.id)) style = { ...style, stroke: '#3B7A6E' }
   const d = connectorPath(pts, el.routing)
   const sw = style.strokeWidth
   const heads = [
@@ -226,7 +226,7 @@ const font = FONT_FAMILY.sans
 function Pill({ x, y, label, action, w = 96 }: { x: number; y: number; label: string; action: string; w?: number }) {
   return (
     <g data-action={action} style={{ cursor: 'pointer' }} className="widget-btn">
-      <rect x={x} y={y} width={w} height={26} rx={13} fill={ACCENT} />
+      <rect x={x} y={y} width={w} height={26} rx={8} fill="#262A33" />
       <text x={x + w / 2} y={y + 13} dominantBaseline="central" textAnchor="middle" fill="#fff" fontFamily={font} fontSize={12} fontWeight={600} style={{ pointerEvents: 'none' }}>
         {label}
       </text>
@@ -237,8 +237,8 @@ function Pill({ x, y, label, action, w = 96 }: { x: number; y: number; label: st
 function CardBg({ w, h, style }: { w: number; h: number; style: Style }) {
   return (
     <>
-      <rect x={2} y={4} width={w} height={h} rx={14} fill="#000" opacity={0.06} />
-      <rect x={0} y={0} width={w} height={h} rx={14} fill={style.fill === 'transparent' ? '#ffffff' : style.fill} stroke={style.stroke} strokeOpacity={0.22} strokeWidth={1.25} />
+      <rect x={0} y={2} width={w} height={h} rx={12} fill="#000" opacity={0.035} />
+      <rect x={0} y={0} width={w} height={h} rx={12} fill={style.fill === 'transparent' ? '#ffffff' : style.fill} stroke={style.stroke} strokeOpacity={0.16} strokeWidth={1} />
     </>
   )
 }
@@ -261,7 +261,7 @@ function Todo({ el, mode, selected, editingField }: ViewProps & { el: TodoEl }) 
         {done}/{el.items.length}
       </text>
       <rect x={pad + 4} y={40} width={w - pad * 2 - 8} height={4} rx={2} fill={MUTED} opacity={0.2} />
-      <rect x={pad + 4} y={40} width={(w - pad * 2 - 8) * pct} height={4} rx={2} fill={pct === 1 ? '#12B886' : ACCENT} />
+      <rect x={pad + 4} y={40} width={(w - pad * 2 - 8) * pct} height={4} rx={2} fill={pct === 1 ? '#3B7A6E' : ACCENT} />
       {el.items.map((it, i) => {
         const y = TODO.header + i * TODO.row
         return (
@@ -365,8 +365,8 @@ function Habit({ el, mode, selected, editingField }: ViewProps & { el: HabitEl }
                 </g>
               )
             })}
-            <text x={w - HABIT.pad - HABIT.streak / 2} y={y + HABIT.row / 2} textAnchor="middle" dominantBaseline="central" fontFamily={font} fontSize={13} fontWeight={700} fill={streak ? '#F76707' : MUTED}>
-              {streak ? `🔥 ${streak}` : '–'}
+            <text x={w - HABIT.pad - HABIT.streak / 2} y={y + HABIT.row / 2} textAnchor="middle" dominantBaseline="central" fontFamily={font} fontSize={13} fontWeight={700} fill={streak ? '#8A6D1F' : MUTED}>
+              {streak ? `${streak}` : '–'}
             </text>
           </g>
         )
@@ -388,9 +388,9 @@ function Table({ el, mode, selected, editingField }: ViewProps & { el: TableEl }
   const mono = style.font
   return (
     <>
-      <rect x={2} y={4} width={w} height={h} rx={10} fill="#000" opacity={0.06} />
-      <rect x={0} y={0} width={w} height={h} rx={10} fill={style.fill === 'transparent' ? '#fff' : style.fill} stroke={style.stroke} strokeOpacity={0.25} />
-      <path d={`M0,10 Q0,0 10,0 H${w - 10} Q${w},0 ${w},10 V${header} H0 Z`} fill={style.stroke === '#1e1e24' ? ACCENT : style.stroke} />
+      <rect x={0} y={2} width={w} height={h} rx={8} fill="#000" opacity={0.035} />
+      <rect x={0} y={0} width={w} height={h} rx={8} fill={style.fill === 'transparent' ? '#fff' : style.fill} stroke={style.stroke} strokeOpacity={0.25} />
+      <path d={`M0,8 Q0,0 8,0 H${w - 8} Q${w},0 ${w},8 V${header} H0 Z`} fill={style.stroke === '#1e1e24' ? '#262A33' : style.stroke} />
       {editingField !== 'title' && (
         <text x={12} y={header / 2} dominantBaseline="central" fontFamily={FONT_FAMILY[mono]} fontSize={style.fontSize + 2} fontWeight={700} fill="#fff">
           {ellipsize(el.name, mono, style.fontSize + 2, w - 24, 700)}
@@ -404,8 +404,8 @@ function Table({ el, mode, selected, editingField }: ViewProps & { el: TableEl }
           <g key={c.id}>
             {i > 0 && <line x1={0} x2={w} y1={y} y2={y} stroke={style.stroke} strokeOpacity={0.1} />}
             <g data-action={`col-key:${c.id}`} style={{ cursor: 'pointer' }}>
-              <rect x={6} y={y + 5} width={26} height={18} rx={5} fill={badge ? (c.pk ? '#FFF3BF' : '#DBEAFE') : 'transparent'} stroke={badge ? 'none' : MUTED} strokeOpacity={0.3} strokeDasharray={badge ? undefined : '2 2'} />
-              <text x={19} y={y + 14} textAnchor="middle" dominantBaseline="central" fontFamily={FONT_FAMILY.sans} fontSize={10} fontWeight={700} fill={c.pk ? '#B08800' : '#2F80ED'} style={{ pointerEvents: 'none' }}>
+              <rect x={6} y={y + 5} width={26} height={18} rx={5} fill={badge ? (c.pk ? '#F5EFDC' : '#E9EDF7') : 'transparent'} stroke={badge ? 'none' : MUTED} strokeOpacity={0.3} strokeDasharray={badge ? undefined : '2 2'} />
+              <text x={19} y={y + 14} textAnchor="middle" dominantBaseline="central" fontFamily={FONT_FAMILY.sans} fontSize={10} fontWeight={700} fill={c.pk ? '#8A6D1F' : '#4F6D8A'} style={{ pointerEvents: 'none' }}>
                 {badge}
               </text>
             </g>
@@ -438,7 +438,7 @@ function MindNode({ el, mode, selected, editingField }: ViewProps & { el: MindNo
       <TextBlock text={el.text} x={0} y={0} w={w} h={h} style={{ ...style, textAlign: 'center' }} color={root ? '#ffffff' : '#1e1e24'} weight={root ? 700 : 500} pad={16} editKey="text" hidden={editingField === 'text'} />
       {mode === 'live' && selected && (
         <g data-action="mind-add" style={{ cursor: 'pointer' }} className="widget-btn">
-          <circle cx={w + 16} cy={h / 2} r={11} fill={ACCENT} />
+          <circle cx={w + 16} cy={h / 2} r={11} fill="#262A33" />
           <path d={`M${w + 11},${h / 2} h10 M${w + 16},${h / 2 - 5} v10`} stroke="#fff" strokeWidth={2} strokeLinecap="round" />
         </g>
       )}
@@ -456,9 +456,9 @@ function Logic({ el, logic, mode }: ViewProps & { el: LogicEl }) {
       <>
         <g data-action={el.gate === 'IN' ? 'logic-toggle' : undefined} style={el.gate === 'IN' ? { cursor: 'pointer' } : undefined}>
           {el.gate === 'IN' ? (
-            <rect x={w / 2 - r} y={h / 2 - r} width={r * 2} height={r * 2} rx={8} fill={on ? '#C6FF3D' : '#fff'} stroke={style.stroke} strokeWidth={2} />
+            <rect x={w / 2 - r} y={h / 2 - r} width={r * 2} height={r * 2} rx={8} fill={on ? '#DCEBDF' : '#fff'} stroke={style.stroke} strokeWidth={2} />
           ) : (
-            <circle cx={w / 2} cy={h / 2} r={r} fill={on ? '#FFD43B' : '#fff'} stroke={style.stroke} strokeWidth={2} />
+            <circle cx={w / 2} cy={h / 2} r={r} fill={on ? '#F1D36B' : '#fff'} stroke={style.stroke} strokeWidth={2} />
           )}
           <text x={w / 2} y={h / 2} textAnchor="middle" dominantBaseline="central" fontFamily={FONT_FAMILY.mono} fontSize={16} fontWeight={700} fill={style.stroke} style={{ pointerEvents: 'none' }}>
             {on ? '1' : '0'}
@@ -484,7 +484,7 @@ function Logic({ el, logic, mode }: ViewProps & { el: LogicEl }) {
       <text x={w * 0.42} y={h / 2} textAnchor="middle" dominantBaseline="central" fontFamily={FONT_FAMILY.mono} fontSize={10} fontWeight={700} fill={MUTED} style={{ pointerEvents: 'none' }}>
         {el.gate}
       </text>
-      <circle cx={w - 3} cy={h / 2} r={3} fill={v ? '#12B886' : MUTED} />
+      <circle cx={w - 3} cy={h / 2} r={3} fill={v ? '#3B7A6E' : MUTED} />
     </>
   )
 }

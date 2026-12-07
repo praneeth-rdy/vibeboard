@@ -1,4 +1,4 @@
-import type { El, HabitEl, MindNodeEl, Pt } from './types'
+import type { El, HabitEl, MindNodeEl, Pt, Rect } from './types'
 import { cloneElements, expandGroups, getState, selectedElements, translateEl } from './store'
 import { MIND_COLORS, createMindNode, layoutWidget, todayISO, uid } from './factory'
 import { getBounds, unionRects } from './geometry'
@@ -137,11 +137,40 @@ export function placeElements(els: El[], at?: Pt): El[] {
   const map = Object.fromEntries(els.map((e) => [e.id, e]))
   const bb = unionRects(els.map((e) => getBounds(e, map)))!
   const v = visibleWorldRect()
-  const target = at ?? { x: v.x + v.w / 2, y: v.y + v.h / 2 }
+  const target = at ?? freeSpotNear({ x: v.x + v.w / 2, y: v.y + v.h / 2 }, bb.w, bb.h)
   const dx = target.x - (bb.x + bb.w / 2)
   const dy = target.y - (bb.y + bb.h / 2)
   for (const e of els) translateEl(e, dx, dy)
   return els
+}
+
+/** Centre of the nearest box of size w×h around `c` that doesn't overlap existing content. */
+function freeSpotNear(c: Pt, w: number, h: number): Pt {
+  const { elements, order } = getState()
+  const boxes: Rect[] = []
+  for (const id of order) {
+    const e = elements[id]
+    if (e && e.type !== 'connector') boxes.push(getBounds(e, elements))
+  }
+  if (!boxes.length) return c
+  const GAP = 40
+  const free = (p: Pt) => {
+    const r = { x: p.x - w / 2 - GAP, y: p.y - h / 2 - GAP, w: w + GAP * 2, h: h + GAP * 2 }
+    return !boxes.some((b) => r.x < b.x + b.w && r.x + r.w > b.x && r.y < b.y + b.h && r.y + r.h > b.y)
+  }
+  if (free(c)) return c
+  // walk outward in rings, nearest candidates first
+  const step = Math.max(80, Math.min(w, h) / 2)
+  for (let ring = 1; ring <= 40; ring++) {
+    const cands: Pt[] = []
+    for (let i = -ring; i <= ring; i++)
+      for (let j = -ring; j <= ring; j++)
+        if (Math.max(Math.abs(i), Math.abs(j)) === ring) cands.push({ x: c.x + i * step, y: c.y + j * step })
+    cands.sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))
+    const hit = cands.find(free)
+    if (hit) return hit
+  }
+  return c
 }
 
 /* ---------------- mind map ---------------- */
@@ -169,6 +198,10 @@ export function addMindChild(parentId: string, side?: 'left' | 'right') {
   child.style.stroke = color
   child.style.fill = '#ffffff'
   if (!parent.parentId) child.side = side ?? (siblings.filter((s) => (s as MindNodeEl).side !== 'left').length > siblings.filter((s) => (s as MindNodeEl).side === 'left').length + 2 ? 'left' : 'right')
+  else child.side = parent.side
+  // layout orders siblings by y, so start the new node below its siblings on the same side
+  const sameSide = siblings.filter((s) => ((s as MindNodeEl).side === 'left') === (child.side === 'left'))
+  if (sameSide.length) child.y = Math.max(...sameSide.map((s) => s.y)) + 1
   getState().addElements([child])
   layoutMindmap(parentId)
   getState().setEditing({ id: child.id, field: { kind: 'text' } })

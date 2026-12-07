@@ -1,11 +1,12 @@
 import { useEffect, type RefObject } from 'react'
-import type { ConnectorEl, El, EditField, Pt, Rect, ShapeKind } from '../model/types'
+import type { ConnectorEl, El, EditField, LogicEl, Pt, Rect, ShapeKind } from '../model/types'
 import { cloneElements, elementsInRect, expandGroups, getState, translateEl, type Tool } from '../model/store'
 import {
   createConnector,
   createFrame,
   createHabit,
   createLogic,
+  nextLogicLabel,
   createMindNode,
   createShape,
   createSticky,
@@ -135,6 +136,8 @@ export function useCanvasInput(ref: RefObject<HTMLDivElement | null>) {
       const target = e.target as Element
       if (target.closest('[data-ui]')) return // floating UI
       if (target.closest('textarea, input')) return
+      // stop the browser moving focus to the canvas, which would blur a freshly opened text editor
+      e.preventDefault()
       const st = getState()
       if (st.editing) {
         // let the editor's blur commit first
@@ -280,7 +283,7 @@ export function useCanvasInput(ref: RefObject<HTMLDivElement | null>) {
           el.y -= el.h / 2
           break
         case 'logic':
-          el = createLogic(p.x - 40, p.y - 28, st.logicGate, style)
+          el = createLogic(p.x - 40, p.y - 28, st.logicGate, style, nextLogicLabel(st.logicGate, Object.values(st.elements) as LogicEl[]))
           break
       }
       if (el) {
@@ -558,7 +561,7 @@ export function useCanvasInput(ref: RefObject<HTMLDivElement | null>) {
             h: Math.max(r.h, 1),
             rotation: 0,
             groupIds: [],
-            style: { ...style, stroke: draft.highlighter && style.stroke === '#1e1e24' ? '#FFD43B' : style.stroke, strokeWidth: draft.highlighter ? Math.max(style.strokeWidth, 4) * 2 : style.strokeWidth },
+            style: { ...style, stroke: draft.highlighter && style.stroke === '#1e1e24' ? '#F1D36B' : style.stroke, strokeWidth: draft.highlighter ? Math.max(style.strokeWidth, 4) * 2 : style.strokeWidth },
             points: pts.map(([x, y, pr]) => [x - r.x, y - r.y, pr]),
             highlighter: draft.highlighter,
           }

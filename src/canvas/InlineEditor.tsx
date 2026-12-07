@@ -132,12 +132,17 @@ export function InlineEditor({ containerRef }: { containerRef: RefObject<HTMLDiv
   useLayoutEffect(() => {
     dirty.current = false
     closed.current = false
+  }, [editing?.id, key])
+
+  // the textarea only mounts once its position is measured, so focus it then
+  const hasBox = !!box
+  useLayoutEffect(() => {
     const ta = taRef.current
-    if (ta) {
+    if (ta && hasBox) {
       ta.focus()
       ta.select()
     }
-  }, [editing?.id, key])
+  }, [editing?.id, key, hasBox])
 
   if (!editing || !el || !box) return null
 
@@ -257,7 +262,7 @@ export function InlineEditor({ containerRef }: { containerRef: RefObject<HTMLDiv
         textAlign: el.type === 'connector' ? 'center' : f.align,
         color: el.type === 'mindnode' && !el.parentId ? '#fff' : el.type === 'sticky' ? '#1e1e24' : el.style.stroke === 'transparent' ? '#1e1e24' : el.style.stroke,
         whiteSpace: multiline ? 'pre-wrap' : 'pre',
-        caretColor: '#7C5CFF',
+        caretColor: '#2E4A9E',
       }}
     />
   )

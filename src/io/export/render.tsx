@@ -5,21 +5,21 @@ import { ElementView, MindLinks } from '../../canvas/renderers/ElementView'
 import { evaluateLogic } from '../../canvas/logic'
 
 import caveat400 from '@fontsource/caveat/files/caveat-latin-400-normal.woff2?url'
-import grotesk400 from '@fontsource/space-grotesk/files/space-grotesk-latin-400-normal.woff2?url'
-import grotesk500 from '@fontsource/space-grotesk/files/space-grotesk-latin-500-normal.woff2?url'
-import grotesk600 from '@fontsource/space-grotesk/files/space-grotesk-latin-600-normal.woff2?url'
-import grotesk700 from '@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2?url'
-import mono400 from '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2?url'
-import mono700 from '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-700-normal.woff2?url'
+import sans400 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url'
+import sans500 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2?url'
+import sans600 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2?url'
+import sans700 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-700-normal.woff2?url'
+import mono400 from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url'
+import mono700 from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-700-normal.woff2?url'
 
 const FONTS: [string, number, string][] = [
   ['Caveat', 400, caveat400],
-  ['Space Grotesk', 400, grotesk400],
-  ['Space Grotesk', 500, grotesk500],
-  ['Space Grotesk', 600, grotesk600],
-  ['Space Grotesk', 700, grotesk700],
-  ['JetBrains Mono', 400, mono400],
-  ['JetBrains Mono', 700, mono700],
+  ['IBM Plex Sans', 400, sans400],
+  ['IBM Plex Sans', 500, sans500],
+  ['IBM Plex Sans', 600, sans600],
+  ['IBM Plex Sans', 700, sans700],
+  ['IBM Plex Mono', 400, mono400],
+  ['IBM Plex Mono', 700, mono700],
 ]
 
 let fontCss: Promise<string> | null = null
@@ -91,7 +91,7 @@ export async function renderSvg(scene: Scene, opts: SvgOptions = {}): Promise<{ 
         <MindLinks els={scene.elements} ids={ordered} />
         {els.map((el) =>
           opts.lightweight && el.type === 'image' ? (
-            <rect key={el.id} x={el.x} y={el.y} width={el.w} height={el.h} fill="#E9ECEF" />
+            <rect key={el.id} x={el.x} y={el.y} width={el.w} height={el.h} fill="#ECECEA" />
           ) : (
             <ElementView key={el.id} el={el} els={scene.elements} mode="export" logic={logic} />
           ),

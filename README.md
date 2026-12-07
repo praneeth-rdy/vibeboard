@@ -40,6 +40,8 @@ npm run build      # outputs dist/
 1. In **Settings → Pages**, choose **Deploy from a branch**, branch `build`, folder `/ (root)`.
 2. Pushes made with the default `GITHUB_TOKEN` do not trigger a Pages build. To have Pages redeploy on every export, add a `TOKEN` repository secret: a fine-grained PAT with *Contents: read & write* on this repo. The workflow uses it when it is present.
 
+URLs are plain paths (`/<repo>/b/<board-id>`), with no `#`. Pages has no rewrite rules, so the build also ships the app shell as `404.html`. A refresh or a shared deep link then loads the app, which reads the path. Old `#/b/<id>` links are redirected.
+
 ## File format
 
 `*.vibeboard.json` holds `{ type: "vibeboard", version: 1, name, settings, elements: [...] }`, with elements in back-to-front order. The XML export maps the same document losslessly: `t="n"` marks numbers, `t="b"` booleans, `t="a"` arrays of `<i>`, and `t="o"` objects. See `src/model/types.ts` for the element schema.

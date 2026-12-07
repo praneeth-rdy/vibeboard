@@ -21,7 +21,7 @@ import {
   Pencil,
   RectangleHorizontal,
   Shapes,
-  Sparkles,
+  LayoutGrid,
   Square,
   Star,
   StickyNote,
@@ -66,8 +66,11 @@ const MORE_SHAPES: { tool: Tool; icon: Icon; label: string }[] = [
 const LINES: { tool: Tool; icon: Icon; label: string; key?: string }[] = [
   { tool: 'arrow', icon: ArrowUpRight, label: 'Arrow / connector', key: 'A' },
   { tool: 'line', icon: Minus, label: 'Line', key: 'L' },
+]
+const DRAW: { tool: Tool; icon: Icon; label: string; key: string }[] = [
   { tool: 'pen', icon: Pencil, label: 'Pen', key: 'P' },
-  { tool: 'text', icon: Type, label: 'Text', key: 'T' },
+  { tool: 'highlighter', icon: Highlighter, label: 'Highlighter', key: 'Y' },
+  { tool: 'laser', icon: WandSparkles, label: 'Laser pointer', key: 'K' },
 ]
 const WIDGETS: { tool: Tool; icon: Icon; label: string; desc: string; key?: string }[] = [
   { tool: 'todo', icon: ListTodo, label: 'To-do list', desc: 'Checklist with progress', key: 'N' },
@@ -83,7 +86,7 @@ function ToolButton({ tool, icon: I, label, k }: { tool: Tool; icon: Icon; label
   const active = useBoard((s) => s.tool === tool)
   const setTool = useBoard((s) => s.setTool)
   return (
-    <Tip label={k ? `${label} — ${k}` : label}>
+    <Tip side="right" label={k ? `${label} — ${k}` : label}>
       <button className="tool-btn" data-active={active} onClick={() => setTool(tool)} aria-label={label}>
         <I size={18} strokeWidth={2} />
         {k && <span className="tool-key">{k}</span>}
@@ -92,7 +95,7 @@ function ToolButton({ tool, icon: I, label, k }: { tool: Tool; icon: Icon; label
   )
 }
 
-const Sep = () => <div className="mx-1 h-6 w-px bg-[var(--border)]" />
+const Sep = () => <div className="my-1 h-px w-6 bg-[var(--border)]" />
 
 export function Toolbar() {
   const tool = useBoard((s) => s.tool)
@@ -103,7 +106,10 @@ export function Toolbar() {
   const moreActive = MORE_SHAPES.some((s) => s.tool === tool)
   const widgetActive = WIDGETS.some((w) => w.tool === tool)
   const MoreIcon = MORE_SHAPES.find((s) => s.tool === tool)?.icon ?? Shapes
-  const WidgetIcon = WIDGETS.find((s) => s.tool === tool)?.icon ?? Sparkles
+  const WidgetIcon = WIDGETS.find((s) => s.tool === tool)?.icon ?? LayoutGrid
+  const drawActive = DRAW.some((d) => d.tool === tool)
+  const lastDraw = useBoard((s) => s.lastDraw)
+  const DrawIcon = DRAW.find((d) => d.tool === (drawActive ? tool : lastDraw))?.icon ?? Pencil
 
   const pickImage = () => {
     const input = document.createElement('input')
@@ -117,8 +123,8 @@ export function Toolbar() {
   }
 
   return (
-    <div data-ui className="panel absolute top-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-0.5 rounded-2xl p-1.5">
-      <Tip label={locked ? 'Tool lock on: keep tool after drawing' : 'Keep tool active after drawing'}>
+    <div data-ui className="panel absolute top-1/2 left-3 z-30 flex -translate-y-1/2 flex-col items-center gap-0.5 rounded-xl p-1">
+      <Tip side="right" label={locked ? 'Tool lock on: keep tool after drawing' : 'Keep tool active after drawing'}>
         <button className="tool-btn" data-active={locked} onClick={() => useBoard.setState({ toolLocked: !locked })} aria-label="Toggle tool lock">
           {locked ? <Lock size={16} /> : <LockOpen size={16} />}
         </button>
@@ -132,9 +138,9 @@ export function Toolbar() {
         <ToolButton key={t.tool} tool={t.tool} icon={t.icon} label={t.label} k={t.key} />
       ))}
       <Popover
-        align="center"
+        side="right"
         trigger={(_, toggle) => (
-          <Tip label="More shapes">
+          <Tip side="right" label="More shapes">
             <button className="tool-btn" data-active={moreActive} onClick={toggle} aria-label="More shapes">
               <MoreIcon size={18} />
             </button>
@@ -164,14 +170,51 @@ export function Toolbar() {
       {LINES.map((t) => (
         <ToolButton key={t.tool} tool={t.tool} icon={t.icon} label={t.label} k={t.key} />
       ))}
-      <ToolButton tool="highlighter" icon={Highlighter} label="Highlighter" k="Y" />
-      <ToolButton tool="eraser" icon={Eraser} label="Eraser" k="E" />
-      <ToolButton tool="laser" icon={WandSparkles} label="Laser pointer" k="K" />
       <Sep />
       <Popover
-        align="center"
+        side="right"
         trigger={(_, toggle) => (
-          <Tip label="Sticky note — S">
+          <Tip side="right" label="Draw: pen, highlighter, laser">
+            <button
+              className="tool-btn"
+              data-active={drawActive}
+              onClick={() => {
+                if (!drawActive) setTool(lastDraw)
+                toggle()
+              }}
+              aria-label="Draw tools"
+            >
+              <DrawIcon size={18} />
+            </button>
+          </Tip>
+        )}
+      >
+        {(close) => (
+          <div className="flex flex-col">
+            {DRAW.map((d) => (
+              <button
+                key={d.tool}
+                className="menu-item"
+                onClick={() => {
+                  setTool(d.tool)
+                  close()
+                }}
+              >
+                <d.icon size={16} /> {d.label}
+                <span className="kbd">{d.key}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </Popover>
+      <ToolButton tool="eraser" icon={Eraser} label="Eraser" k="E" />
+      <ToolButton tool="text" icon={Type} label="Text" k="T" />
+      <Sep />
+      <Popover
+        side="right"
+        align="end"
+        trigger={(_, toggle) => (
+          <Tip side="right" label="Sticky note — S">
             <button
               className="tool-btn"
               data-active={tool === 'sticky'}
@@ -182,7 +225,7 @@ export function Toolbar() {
               aria-label="Sticky note"
             >
               <StickyNote size={18} />
-              <span className="absolute right-1.5 bottom-1.5 h-2 w-2 rounded-full" style={{ background: stickyColor }} />
+              <span className="absolute right-1.5 bottom-1.5 h-2 w-2 rounded-full border border-black/15" style={{ background: stickyColor }} />
             </button>
           </Tip>
         )}
@@ -206,10 +249,11 @@ export function Toolbar() {
         )}
       </Popover>
       <Popover
+        side="right"
         align="end"
         className="w-72"
         trigger={(_, toggle) => (
-          <Tip label="Widgets: todo, habits, schema, mind map, logic, frame">
+          <Tip side="right" label="Widgets: todo, habits, schema, mind map, logic, frame">
             <button className="tool-btn" data-active={widgetActive} onClick={toggle} aria-label="Widgets">
               <WidgetIcon size={18} />
             </button>
@@ -227,23 +271,25 @@ export function Toolbar() {
                   if (w.tool !== 'logic') close()
                 }}
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--hover)] text-[#7C5CFF]">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--text)]">
                   <w.icon size={17} />
                 </span>
                 <span className="flex flex-col">
-                  <span className="font-semibold">{w.label}</span>
+                  <span className="font-medium">{w.label}</span>
                   <span className="text-[11px] text-[var(--muted)]">{w.desc}</span>
                 </span>
                 {w.key && <span className="kbd">{w.key}</span>}
               </button>
             ))}
-            {tool === 'logic' && (
-              <div className="mt-1 flex flex-wrap gap-1 border-t border-[var(--border)] px-1 pt-2">
+            {/* always visible so a gate can be picked in one step */}
+            <div className="mt-1 border-t border-[var(--border)] px-1 pt-2">
+              <div className="field-label mb-1.5">Logic gates</div>
+              <div className="flex flex-wrap gap-1">
                 {GATES.map((g) => (
                   <button
                     key={g}
                     className="chip font-mono"
-                    data-active={gate === g}
+                    data-active={tool === 'logic' && gate === g}
                     onClick={() => {
                       useBoard.setState({ logicGate: g, tool: 'logic' })
                       close()
@@ -253,11 +299,11 @@ export function Toolbar() {
                   </button>
                 ))}
               </div>
-            )}
+            </div>
           </div>
         )}
       </Popover>
-      <Tip label="Insert image">
+      <Tip side="right" label="Insert image">
         <button className="tool-btn" onClick={pickImage} aria-label="Insert image">
           <ImageIcon size={18} />
         </button>

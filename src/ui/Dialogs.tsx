@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { X } from 'lucide-react'
+import { Download, Plus, X } from 'lucide-react'
+import { TEMPLATE_ICONS } from '../templates/icons'
 import { useUi, setDark } from '../canvas/ui'
 import { getState, useBoard } from '../model/store'
 import { toDoc, docToXml } from '../io/format'
@@ -14,10 +15,10 @@ import { createBoard } from '../persistence/db'
 
 export function Modal({ title, children, onClose, wide }: { title: string; children: ReactNode; onClose: () => void; wide?: boolean }) {
   return (
-    <div data-ui className="fixed inset-0 z-50 flex items-center justify-center bg-black/25 p-4 backdrop-blur-[2px]" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={`pop panel w-full ${wide ? 'max-w-3xl' : 'max-w-md'} max-h-[85vh] overflow-y-auto rounded-3xl bg-[var(--panel-solid)] p-5`} role="dialog" aria-label={title}>
+    <div data-ui className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className={`pop panel w-full ${wide ? 'max-w-3xl' : 'max-w-md'} max-h-[85vh] overflow-y-auto rounded-xl p-5 shadow-[var(--shadow-lg)]`} role="dialog" aria-label={title}>
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-bold">{title}</h2>
+          <h2 className="text-[16px] font-semibold">{title}</h2>
           <button className="tool-btn h-8 w-8" onClick={onClose} aria-label="Close">
             <X size={16} />
           </button>
@@ -49,7 +50,7 @@ function ExportDialog() {
   const opts = () => {
     const s = getState()
     const ids = onlySel && s.selection.length ? s.selection : undefined
-    return { ids, background: bg ? (dark ? '#121218' : '#ffffff') : null, dark }
+    return { ids, background: bg ? (dark ? '#141518' : '#ffffff') : null, dark }
   }
 
   useEffect(() => {
@@ -72,7 +73,7 @@ function ExportDialog() {
 
   const run = async () => {
     const s = getState()
-    if (!s.order.length) return toast('The board is empty', 'error')
+    if (!s.order.length) return toast('The board is empty. Add something before exporting.', 'error')
     const scene = { elements: s.elements, order: s.order }
     const base = safeName(s.name)
     setBusy(true)
@@ -90,7 +91,7 @@ function ExportDialog() {
       } else {
         download(await renderPdf(scene, { ...o, scale, perFrame: perFrame && hasFrames, background: o.background ?? '#ffffff' }), `${base}.pdf`)
       }
-      toast('Exported ✨', 'success')
+      toast(`Exported ${fmt.toUpperCase()}`, 'success')
       close()
     } catch (e) {
       toast(`Export failed: ${(e as Error).message}`, 'error')
@@ -110,14 +111,14 @@ function ExportDialog() {
 
   return (
     <Modal title="Export" onClose={close}>
-      <div className="mb-4 flex h-40 items-center justify-center overflow-hidden rounded-2xl border border-[var(--border)] bg-[repeating-conic-gradient(#8881_0_25%,transparent_0_50%)] bg-[length:16px_16px]">
+      <div className="mb-4 flex h-40 items-center justify-center overflow-hidden rounded-lg border border-[var(--border)] bg-[repeating-conic-gradient(#8881_0_25%,transparent_0_50%)] bg-[length:16px_16px]">
         {preview ? <img src={preview} alt="Export preview" className="max-h-full max-w-full object-contain" /> : <span className="text-sm text-[var(--muted)]">Nothing to export yet</span>}
       </div>
       <div className="mb-4 grid grid-cols-5 gap-1.5">
         {FORMATS.map(([f, l, d]) => (
           <button key={f} className="chip flex flex-col items-center gap-0.5 py-2" data-active={fmt === f} onClick={() => setFmt(f)}>
-            <span className="text-sm font-bold">{l}</span>
-            <span className="text-[10px] font-medium opacity-70">{d}</span>
+            <span className="text-[13px] font-semibold">{l}</span>
+            <span className="text-[10.5px] opacity-70">{d}</span>
           </button>
         ))}
       </div>
@@ -139,7 +140,7 @@ function ExportDialog() {
           </div>
         )}
       </div>
-      <button className="mt-5 h-11 w-full rounded-2xl bg-gradient-to-r from-[#7C5CFF] to-[#FF4FD8] font-semibold text-white disabled:opacity-60" onClick={run} disabled={busy}>
+      <button className="btn-primary mt-5 h-10 w-full" onClick={run} disabled={busy}>
         {busy ? 'Exporting…' : `Download ${fmt.toUpperCase()}`}
       </button>
     </Modal>
@@ -154,9 +155,9 @@ function Toggle({ label, checked, onChange, disabled }: { label: string; checked
         role="switch"
         aria-checked={checked}
         onClick={() => onChange(!checked)}
-        className={`relative h-6 w-10 rounded-full transition-colors ${checked ? 'bg-[#7C5CFF]' : 'bg-[var(--border)]'}`}
+        className={`relative h-5 w-9 rounded-full transition-colors ${checked ? 'bg-[var(--accent)]' : 'bg-[var(--border-strong)]'}`}
       >
-        <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${checked ? 'left-[18px]' : 'left-0.5'}`} />
+        <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition-all ${checked ? 'left-[18px]' : 'left-0.5'}`} />
       </button>
     </label>
   )
@@ -177,7 +178,7 @@ function ImportDialog() {
   return (
     <Modal title="Import" onClose={close}>
       <div
-        className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed p-8 text-center transition-colors ${over ? 'border-[#7C5CFF] bg-[var(--hover)]' : 'border-[var(--border)]'}`}
+        className={`flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed p-8 text-center transition-colors ${over ? 'border-[var(--accent)] bg-[var(--accent-soft)]' : 'border-[var(--border-strong)]'}`}
         onClick={() => input.current?.click()}
         onDragOver={(e) => {
           e.preventDefault()
@@ -190,24 +191,24 @@ function ImportDialog() {
           handle(e.dataTransfer.files)
         }}
       >
-        <div className="text-3xl">📥</div>
-        <div className="font-semibold">Drop a file or click to browse</div>
-        <div className="text-xs text-[var(--muted)]">vibeboard JSON / XML · Excalidraw · draw.io / diagrams.net · Mermaid · SVG · PNG / JPG</div>
+        <Download size={20} className="mb-1 text-[var(--muted)]" />
+        <div className="font-medium">Drop a file here, or click to choose one</div>
+        <div className="text-[12px] text-[var(--muted)]">vibeboard JSON or XML, Excalidraw, draw.io, Mermaid, SVG, PNG and JPG</div>
         <input ref={input} type="file" multiple accept={IMPORT_ACCEPT} className="hidden" onChange={(e) => handle(e.target.files)} />
       </div>
-      <button className="chip mt-3 w-full py-2.5 text-sm" onClick={() => useUi.getState().set({ panel: 'mermaid' })}>
-        🧜 Paste Mermaid code instead
+      <button className="btn-secondary mt-3 w-full" onClick={() => useUi.getState().set({ panel: 'mermaid' })}>
+        Paste Mermaid code instead
       </button>
-      <p className="mt-3 text-xs text-[var(--muted)]">Tip: you can also paste (⌘V) Excalidraw shapes, Mermaid text or images straight onto the canvas, or drop files on it.</p>
+      <p className="mt-3 text-[12px] text-[var(--muted)]">You can also paste Excalidraw shapes, Mermaid code or images onto the canvas with ⌘V, or drop files on it.</p>
     </Modal>
   )
 }
 
 const MERMAID_SAMPLE = `flowchart LR
-  A[Idea 💡] --> B{Worth it?}
+  A[Idea] --> B{Worth it?}
   B -->|yes| C[Prototype]
   B -->|no| D[Park it]
-  C --> E((Ship 🚀))`
+  C --> E((Ship))`
 
 function MermaidDialog() {
   const [text, setText] = useState(MERMAID_SAMPLE)
@@ -217,21 +218,21 @@ function MermaidDialog() {
     const ok = await importTextIntoBoard(text)
     setBusy(false)
     if (ok) close()
-    else toast('That does not look like Mermaid', 'error')
+    else toast('That text isn’t Mermaid. Start with a diagram type such as flowchart, erDiagram or mindmap.', 'error')
   }
   return (
     <Modal title="Import Mermaid" onClose={close} wide>
-      <p className="mb-3 text-sm text-[var(--muted)]">
+      <p className="mb-3 text-[13px] text-[var(--muted)]">
         Flowcharts, sequence, class, ER and state diagrams, Gantt, quadrant charts and timelines become editable shapes, and mind maps become editable mind-map nodes. Other diagram types come in as an image.
       </p>
       <textarea
-        className="h-64 w-full rounded-2xl border border-[var(--border)] bg-transparent p-3 font-mono text-sm outline-none focus:border-[#7C5CFF]"
+        className="h-64 w-full rounded-lg border border-[var(--border)] bg-transparent p-3 font-mono text-[13px] outline-none focus:border-[var(--accent)]"
         value={text}
         onChange={(e) => setText(e.target.value)}
         spellCheck={false}
         autoFocus
       />
-      <button className="mt-3 h-11 w-full rounded-2xl bg-gradient-to-r from-[#7C5CFF] to-[#FF4FD8] font-semibold text-white disabled:opacity-60" onClick={run} disabled={busy}>
+      <button className="btn-primary mt-3 h-10 w-full" onClick={run} disabled={busy}>
         {busy ? 'Converting…' : 'Insert diagram'}
       </button>
     </Modal>
@@ -244,10 +245,13 @@ export function TemplateGrid({ onPick }: { onPick: (id: string) => void }) {
   return (
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
       {TEMPLATES.map((t) => (
-        <button key={t.id} className="flex flex-col items-start gap-1 rounded-2xl border border-[var(--border)] p-3 text-left transition-colors hover:border-[#7C5CFF] hover:bg-[var(--hover)]" onClick={() => onPick(t.id)}>
-          <span className="text-2xl">{t.emoji}</span>
-          <span className="text-sm font-semibold">{t.name}</span>
-          <span className="text-xs text-[var(--muted)]">{t.description}</span>
+        <button key={t.id} className="group flex flex-col items-start gap-1 rounded-lg border border-[var(--border)] p-3 text-left transition-colors hover:border-[var(--border-strong)]" onClick={() => onPick(t.id)}>
+          {(() => {
+            const I = TEMPLATE_ICONS[t.id] ?? Plus
+            return <I size={18} strokeWidth={1.75} />
+          })()}
+          <span className="mt-1 text-[13px] font-medium">{t.name}</span>
+          <span className="text-[12px] leading-snug text-[var(--muted)]">{t.description}</span>
         </button>
       ))}
     </div>
@@ -308,7 +312,7 @@ function ShortcutsDialog() {
     <Modal title="Keyboard shortcuts" onClose={close} wide>
       <div className="grid gap-6 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5 text-sm">
-          <div className="text-[10px] font-bold tracking-wider text-[var(--muted)] uppercase">Tools</div>
+          <div className="field-label mb-1">Tools</div>
           {Object.entries(TOOL_KEYS)
             .filter(([k]) => k !== '1')
             .map(([k, t]) => (
@@ -319,7 +323,7 @@ function ShortcutsDialog() {
             ))}
         </div>
         <div className="flex flex-col gap-1.5 text-sm">
-          <div className="text-[10px] font-bold tracking-wider text-[var(--muted)] uppercase">Actions</div>
+          <div className="field-label mb-1">Actions</div>
           {SHORTCUTS.map(([a, k]) => (
             <div key={a} className="flex items-center justify-between gap-3">
               <span>{a}</span>
@@ -371,8 +375,8 @@ function CommandPalette() {
       { label: 'Grid: none', run: () => st.setSettings({ grid: 'none' }) },
       { label: 'Toggle snap to grid', run: () => st.setSettings({ snap: !getState().settings.snap }) },
       { label: 'Keyboard shortcuts', hint: '?', run: () => ui.set({ panel: 'shortcuts' }) },
-      { label: 'New board', run: async () => navigate(`#/b/${await createBoard()}`) },
-      { label: 'All boards', run: () => navigate('#/') },
+      { label: 'New board', run: async () => navigate(`/b/${await createBoard()}`) },
+      { label: 'All boards', run: () => navigate('/') },
       ...tools,
     ]
   }, [])
@@ -383,11 +387,11 @@ function CommandPalette() {
     c.run()
   }
   return (
-    <div data-ui className="fixed inset-0 z-50 flex items-start justify-center bg-black/20 pt-[15vh]" onPointerDown={(e) => e.target === e.currentTarget && close()}>
-      <div className="pop panel w-full max-w-lg overflow-hidden rounded-3xl bg-[var(--panel-solid)]">
+    <div data-ui className="fixed inset-0 z-50 flex items-start justify-center bg-black/25 pt-[15vh]" onPointerDown={(e) => e.target === e.currentTarget && close()}>
+      <div className="pop panel w-full max-w-lg overflow-hidden rounded-xl shadow-[var(--shadow-lg)]">
         <input
           autoFocus
-          className="w-full border-b border-[var(--border)] bg-transparent px-5 py-4 text-base outline-none"
+          className="w-full border-b border-[var(--border)] bg-transparent px-4 py-3.5 text-[15px] outline-none"
           placeholder="Type a command…"
           value={q}
           onChange={(e) => {

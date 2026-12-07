@@ -23,9 +23,9 @@ export const uid = () => nanoid(10)
 
 export const INK = '#1e1e24'
 
-export const STROKE_COLORS = ['#1e1e24', '#7C5CFF', '#FF4FD8', '#2F80ED', '#12B886', '#F59F00', '#FA5252', '#868E96']
-export const FILL_COLORS = ['transparent', '#ffffff', '#EDE7FF', '#FFE3F7', '#DBEAFE', '#D3F9D8', '#FFF3BF', '#FFE3E3', '#E9ECEF']
-export const STICKY_COLORS = ['#FFF07A', '#FFB8E8', '#B8F2FF', '#C6FF3D', '#FFD3A8', '#D7C9FF']
+export const STROKE_COLORS = ['#1e1e24', '#2E4A9E', '#4F6D8A', '#3B7A6E', '#8A6D1F', '#A2453B', '#5C4B8A', '#7A7D85']
+export const FILL_COLORS = ['transparent', '#ffffff', '#ECE9F3', '#F2EBE3', '#E9EDF7', '#E4EFEC', '#F5EFDC', '#F4E4E1', '#ECECEA']
+export const STICKY_COLORS = ['#F7E9A8', '#ECEAE4', '#DDE8F5', '#DCEBDF', '#F3E0CF', '#E6E1F0']
 
 export const defaultStyle = (): Style => ({
   stroke: INK,
@@ -86,7 +86,7 @@ export function createImage(x: number, y: number, w: number, h: number, src: str
 
 export function createFrame(x: number, y: number, w: number, h: number, name = 'Frame'): FrameEl {
   return {
-    ...base(x, y, w, h, { ...defaultStyle(), stroke: '#868E96', fill: 'transparent', strokeWidth: 1, sketch: false, font: 'sans', fontSize: 14 }),
+    ...base(x, y, w, h, { ...defaultStyle(), stroke: '#7A7D85', fill: 'transparent', strokeWidth: 1, sketch: false, font: 'sans', fontSize: 14 }),
     type: 'frame',
     name,
   }
@@ -120,7 +120,7 @@ export function createHabit(x: number, y: number, style: Style): HabitEl {
     ...base(x, y, 0, 0, { ...widgetStyle(style), fill: '#ffffff' }),
     type: 'habit',
     title: 'Habit tracker',
-    habits: ['💧 Drink water', '📚 Read 20 min', '🏃 Move'],
+    habits: ['Drink water', 'Read 20 min', 'Move'],
     startDate: start,
     days: 14,
     cells: {},
@@ -141,11 +141,11 @@ export function createTable(x: number, y: number, style: Style, name = 'users'):
   return layoutWidget(el) as TableEl
 }
 
-export const MIND_COLORS = ['#7C5CFF', '#FF4FD8', '#2F80ED', '#12B886', '#F59F00', '#FA5252']
+export const MIND_COLORS = ['#2E4A9E', '#3B7A6E', '#8A6D1F', '#4F6D8A', '#A2453B', '#5C4B8A']
 
 export function createMindNode(x: number, y: number, text: string, style: Style, parentId?: string): MindNodeEl {
   const el: MindNodeEl = {
-    ...base(x, y, 0, 0, { ...style, sketch: false, font: 'sans', fontSize: parentId ? 16 : 20, textAlign: 'center', fill: parentId ? '#ffffff' : '#7C5CFF', stroke: parentId ? '#7C5CFF' : '#7C5CFF' }),
+    ...base(x, y, 0, 0, { ...style, sketch: false, font: 'sans', fontSize: parentId ? 16 : 20, textAlign: 'center', fill: parentId ? '#ffffff' : '#262A33', stroke: parentId ? '#2E4A9E' : '#262A33' }),
     type: 'mindnode',
     text,
     parentId,
@@ -153,14 +153,27 @@ export function createMindNode(x: number, y: number, text: string, style: Style,
   return layoutWidget(el) as MindNodeEl
 }
 
-export function createLogic(x: number, y: number, gate: Gate, style: Style): LogicEl {
+const IN_LABELS = 'ABCDEFGHIJKLMNOP'.split('')
+const OUT_LABELS = 'YZQRSTUVWX'.split('')
+
+/** Next unused input/output label (A, B, C… for inputs; Y, Z, Q… for outputs). */
+export function nextLogicLabel(gate: Gate, existing: Iterable<{ type: string; gate?: Gate; label?: string }>) {
+  const pool = gate === 'IN' ? IN_LABELS : gate === 'OUT' ? OUT_LABELS : null
+  if (!pool) return undefined
+  const used = new Set<string>()
+  for (const e of existing) if (e.type === 'logic' && e.gate === gate && e.label) used.add(e.label)
+  for (const l of pool) if (!used.has(l)) return l
+  for (let i = 2; ; i++) if (!used.has(pool[0] + i)) return pool[0] + i
+}
+
+export function createLogic(x: number, y: number, gate: Gate, style: Style, label?: string): LogicEl {
   const io = gate === 'IN' || gate === 'OUT'
   return {
     ...base(x, y, io ? 48 : 80, io ? 48 : 56, { ...style, sketch: false, fill: '#ffffff', font: 'mono', fontSize: 13 }),
     type: 'logic',
     gate,
     value: gate === 'IN' ? false : undefined,
-    label: gate === 'IN' ? 'A' : gate === 'OUT' ? 'Y' : undefined,
+    label: label ?? (gate === 'IN' ? 'A' : gate === 'OUT' ? 'Y' : undefined),
   }
 }
 

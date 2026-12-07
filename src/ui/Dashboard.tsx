@@ -1,11 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
-import { Copy, Download, Ellipsis, Moon, Pencil, Plus, Search, Sun, Trash, Upload } from 'lucide-react'
+import {
+  Copy,
+  Download,
+  Ellipsis,
+  Moon,
+  Pencil,
+  Plus,
+  Search,
+  Sun,
+  Trash,
+  Upload,
+} from 'lucide-react'
 import { BRAND_NAME, BRAND_TAGLINE, Logo, Wordmark } from '../brand'
 import { createBoard, deleteBoard, duplicateBoard, listBoards, loadBoard, renameBoard } from '../persistence/db'
 import type { BoardMeta, El } from '../model/types'
 import { navigate } from '../app/App'
 import { setDark, useUi } from '../canvas/ui'
 import { TEMPLATES } from '../templates'
+import { TEMPLATE_ICONS } from '../templates/icons'
 import { Popover } from './Popover'
 import { toast } from './Toast'
 import { importFile } from '../io/import'
@@ -19,11 +31,11 @@ function ago(t: number) {
   const s = Math.round((Date.now() - t) / 1000)
   if (s < 60) return 'just now'
   const m = Math.round(s / 60)
-  if (m < 60) return `${m}m ago`
+  if (m < 60) return `${m} min ago`
   const h = Math.round(m / 60)
-  if (h < 24) return `${h}h ago`
+  if (h < 24) return `${h} h ago`
   const d = Math.round(h / 24)
-  if (d < 30) return `${d}d ago`
+  if (d < 30) return `${d} d ago`
   return new Date(t).toLocaleDateString()
 }
 
@@ -35,14 +47,14 @@ export function Dashboard() {
 
   const refresh = () => listBoards().then(setBoards)
   useEffect(() => {
-    document.title = `${BRAND_NAME} · ${BRAND_TAGLINE}`
+    document.title = BRAND_NAME
     refresh()
   }, [])
 
   const fromTemplate = async (id: string) => {
     const t = TEMPLATES.find((x) => x.id === id)!
     const nid = await createBoard(id === 'blank' ? 'Untitled board' : t.name, scene(t.build()))
-    navigate(`#/b/${nid}`)
+    navigate(`/b/${nid}`)
   }
 
   const onImport = async (files: FileList | null) => {
@@ -50,12 +62,14 @@ export function Dashboard() {
     if (!f) return
     try {
       const res = await importFile(f)
-      if (!res.elements.length) return toast('Nothing to import in that file', 'error')
+      if (!res.elements.length) return toast('That file has nothing to import.', 'error')
       const name = res.kind === 'doc' ? res.name : f.name.replace(/\.[^.]+$/, '')
       const id = await createBoard(name, scene(res.elements))
-      navigate(`#/b/${id}`)
+      navigate(`/b/${id}`)
     } catch (e) {
-      toast((e as Error).message || 'Import failed', 'error')
+      toast((e as Error).message || 'Import failed.', 'error')
+    } finally {
+      if (fileRef.current) fileRef.current.value = ''
     }
   }
 
@@ -63,79 +77,82 @@ export function Dashboard() {
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="pointer-events-none fixed inset-0 -z-0 overflow-hidden">
-        <div className="absolute -top-40 -left-40 h-[480px] w-[480px] rounded-full bg-[#7C5CFF] opacity-20 blur-[120px]" />
-        <div className="absolute top-20 -right-40 h-[420px] w-[420px] rounded-full bg-[#FF4FD8] opacity-20 blur-[120px]" />
-        <div className="absolute bottom-0 left-1/3 h-[300px] w-[300px] rounded-full bg-[#C6FF3D] opacity-10 blur-[120px]" />
-      </div>
-      <div className="relative mx-auto max-w-6xl px-5 py-6 sm:px-8">
-        <header className="flex items-center justify-between">
+      <header className="border-b border-[var(--border)] bg-[var(--surface)]">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-5 sm:px-8">
           <div className="flex items-center gap-2.5">
-            <Logo size={36} />
-            <Wordmark className="text-2xl" />
+            <Logo size={26} />
+            <Wordmark className="text-[16px]" />
           </div>
-          <div className="flex items-center gap-2">
-            <button className="panel tool-btn h-10 w-10 rounded-2xl" onClick={() => fileRef.current?.click()} title="Import a file as a new board" aria-label="Import">
-              <Upload size={17} />
+          <div className="flex items-center gap-1.5">
+            <button className="btn-secondary h-8" onClick={() => fileRef.current?.click()} title="Open a file as a new board">
+              <Download size={14} /> Import
             </button>
             <input ref={fileRef} type="file" accept={IMPORT_ACCEPT} className="hidden" onChange={(e) => onImport(e.target.files)} />
-            <button className="panel tool-btn h-10 w-10 rounded-2xl" onClick={() => setDark(!dark)} aria-label="Toggle theme">
-              {dark ? <Sun size={17} /> : <Moon size={17} />}
+            <button className="tool-btn h-8 w-8" onClick={() => setDark(!dark)} aria-label={dark ? 'Use light theme' : 'Use dark theme'} title={dark ? 'Light theme' : 'Dark theme'}>
+              {dark ? <Sun size={16} /> : <Moon size={16} />}
             </button>
           </div>
-        </header>
+        </div>
+      </header>
 
-        <section className="mt-12 mb-10">
-          <h1 className="max-w-2xl text-4xl leading-[1.05] font-bold tracking-tight sm:text-6xl">
-            {BRAND_TAGLINE.split(',')[0]},<br />
-            <span className="gradient-text">{BRAND_TAGLINE.split(',')[1]?.trim()}</span>
-          </h1>
-          <p className="mt-4 max-w-xl text-[var(--muted)]">
-            An infinite canvas for brainstorms, flowcharts, schemas, mind maps, logic circuits, todos and habit trackers. Everything stays in your browser, with no account and no server.
-          </p>
-          <button
-            className="mt-6 inline-flex h-12 items-center gap-2 rounded-2xl bg-gradient-to-r from-[#7C5CFF] to-[#FF4FD8] px-6 font-semibold text-white shadow-[0_12px_30px_-10px_rgba(124,92,255,0.9)] transition-transform hover:scale-[1.03] active:scale-95"
-            onClick={() => fromTemplate('blank')}
-          >
-            <Plus size={18} /> New board
+      <main className="mx-auto max-w-6xl px-5 pt-10 pb-20 sm:px-8">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.015em]">Boards</h1>
+            <p className="mt-1 text-[var(--muted)]">{BRAND_TAGLINE} Everything is saved in this browser.</p>
+          </div>
+          <button className="btn-primary" onClick={() => fromTemplate('blank')}>
+            <Plus size={16} /> New board
           </button>
-        </section>
+        </div>
 
-        <section className="mb-10">
-          <h2 className="mb-3 text-sm font-bold tracking-wider text-[var(--muted)] uppercase">Start from a template</h2>
-          <div className="flex gap-3 overflow-x-auto pb-2">
-            {TEMPLATES.filter((t) => t.id !== 'blank').map((t) => (
-              <button
-                key={t.id}
-                onClick={() => fromTemplate(t.id)}
-                className="panel flex w-44 shrink-0 flex-col items-start gap-1 rounded-2xl p-4 text-left transition-transform hover:-translate-y-0.5 hover:border-[#7C5CFF]"
-              >
-                <span className="text-2xl">{t.emoji}</span>
-                <span className="text-sm font-semibold">{t.name}</span>
-                <span className="line-clamp-2 text-xs text-[var(--muted)]">{t.description}</span>
-              </button>
-            ))}
+        <section className="mt-8" aria-label="Templates">
+          <h2 className="mb-3 text-[13px] font-medium text-[var(--muted)]">Start from a template</h2>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {TEMPLATES.filter((t) => t.id !== 'blank').map((t) => {
+              const I = TEMPLATE_ICONS[t.id] ?? Plus
+              return (
+                <button
+                  key={t.id}
+                  onClick={() => fromTemplate(t.id)}
+                  className="group flex items-start gap-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-3 text-left transition-colors hover:border-[var(--border-strong)]"
+                >
+                  <span className="mt-0.5 text-[var(--muted)] transition-colors group-hover:text-[var(--accent)]">
+                    <I size={18} strokeWidth={1.75} />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-[13px] font-medium">{t.name}</span>
+                    <span className="mt-0.5 line-clamp-2 block text-[12px] leading-snug text-[var(--muted)]">{t.description}</span>
+                  </span>
+                </button>
+              )
+            })}
           </div>
         </section>
 
-        <section>
+        <section className="mt-10" aria-label="Your boards">
           <div className="mb-3 flex items-center justify-between gap-3">
-            <h2 className="text-sm font-bold tracking-wider text-[var(--muted)] uppercase">Your boards {boards ? `· ${boards.length}` : ''}</h2>
-            <label className="panel flex items-center gap-2 rounded-xl px-3 py-1.5">
-              <Search size={15} className="text-[var(--muted)]" />
-              <input className="w-40 bg-transparent text-sm outline-none" placeholder="Search boards" value={q} onChange={(e) => setQ(e.target.value)} />
-            </label>
+            <h2 className="text-[13px] font-medium text-[var(--muted)]">{boards ? `${boards.length} board${boards.length === 1 ? '' : 's'}` : ''}</h2>
+            {!!boards?.length && (
+              <label className="flex h-8 items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5">
+                <Search size={14} className="text-[var(--muted)]" />
+                <input className="w-40 bg-transparent text-[13px] outline-none" placeholder="Find a board" value={q} onChange={(e) => setQ(e.target.value)} />
+              </label>
+            )}
           </div>
           {boards && !boards.length && (
-            <div className="panel rounded-3xl p-10 text-center text-[var(--muted)]">No boards yet. Hit <b>New board</b> or pick a template ✨</div>
+            <div className="rounded-lg border border-dashed border-[var(--border-strong)] p-10 text-center text-[var(--muted)]">
+              No boards yet. Create one with <span className="font-medium text-[var(--text)]">New board</span>, start from a template, or import a file.
+            </div>
           )}
-          <div className="grid grid-cols-1 gap-4 pb-16 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {boards && !!boards.length && !list.length && <p className="text-[var(--muted)]">No boards match “{q}”.</p>}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {list.map((b) => (
               <BoardCard key={b.id} b={b} onChange={refresh} />
             ))}
           </div>
         </section>
-      </div>
+      </main>
     </div>
   )
 }
@@ -154,36 +171,43 @@ function BoardCard({ b, onChange }: { b: BoardMeta; onChange: () => void }) {
   }
 
   return (
-    <div className="panel group relative overflow-hidden rounded-3xl transition-transform hover:-translate-y-0.5">
-      <button className="block aspect-[16/10] w-full bg-[var(--bg)]" onClick={() => navigate(`#/b/${b.id}`)} aria-label={`Open ${b.name}`}>
+    <div className="group overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface)] transition-colors hover:border-[var(--border-strong)]">
+      <button className="block aspect-[16/10] w-full border-b border-[var(--border)] bg-[var(--bg)]" onClick={() => navigate(`/b/${b.id}`)} aria-label={`Open ${b.name}`}>
         {b.thumbnail ? (
-          <img src={b.thumbnail} alt="" className="h-full w-full object-contain p-4 dark:invert-[0.93] dark:hue-rotate-180" />
+          <img src={b.thumbnail} alt="" className="h-full w-full object-contain p-4 dark:invert-[0.92] dark:hue-rotate-180" />
         ) : (
-          <div className="flex h-full items-center justify-center text-4xl opacity-30">✏️</div>
+          <div className="flex h-full items-center justify-center text-[12px] text-[var(--muted)]">Empty board</div>
         )}
       </button>
-      <div className="flex items-center gap-2 border-t border-[var(--border)] px-4 py-3">
+      <div className="flex items-center gap-2 px-3.5 py-2.5">
         <div className="min-w-0 flex-1">
           {renaming ? (
             <input
               autoFocus
-              className="w-full rounded-md bg-[var(--hover)] px-1 text-sm font-semibold outline-none"
+              className="w-full rounded bg-[var(--hover)] px-1 text-[13px] font-medium outline-none"
               value={name}
               onChange={(e) => setName(e.target.value)}
               onBlur={commit}
               onKeyDown={(e) => e.key === 'Enter' && commit()}
             />
           ) : (
-            <div className="truncate text-sm font-semibold">{b.name}</div>
+            <div className="truncate text-[13px] font-medium">{b.name}</div>
           )}
-          <div className="text-xs text-[var(--muted)]">Edited {ago(b.updatedAt)}</div>
+          <div className="text-[12px] text-[var(--muted)]">Edited {ago(b.updatedAt)}</div>
         </div>
         <Popover
           align="end"
           side="top"
           className="w-48"
           trigger={(_, toggle) => (
-            <button className="tool-btn h-8 w-8" onClick={toggle} aria-label="Board actions">
+            <button
+              className="tool-btn h-8 w-8"
+              onClick={() => {
+                setConfirmDel(false)
+                toggle()
+              }}
+              aria-label={`Actions for ${b.name}`}
+            >
               <Ellipsis size={16} />
             </button>
           )}
@@ -197,7 +221,7 @@ function BoardCard({ b, onChange }: { b: BoardMeta; onChange: () => void }) {
                   setRenaming(true)
                 }}
               >
-                <Pencil size={15} /> Rename
+                <Pencil size={14} /> Rename
               </button>
               <button
                 className="menu-item"
@@ -207,7 +231,7 @@ function BoardCard({ b, onChange }: { b: BoardMeta; onChange: () => void }) {
                   onChange()
                 }}
               >
-                <Copy size={15} /> Duplicate
+                <Copy size={14} /> Duplicate
               </button>
               <button
                 className="menu-item"
@@ -218,10 +242,10 @@ function BoardCard({ b, onChange }: { b: BoardMeta; onChange: () => void }) {
                   download(new Blob([JSON.stringify(toDoc(b.name, full.doc, full.doc.settings), null, 2)], { type: 'application/json' }), `${safeName(b.name)}.vibeboard.json`)
                 }}
               >
-                <Download size={15} /> Export JSON
+                <Upload size={14} /> Export as JSON
               </button>
               <button
-                className="menu-item text-red-500"
+                className="menu-item text-[#A2453B]"
                 onClick={async () => {
                   if (!confirmDel) return setConfirmDel(true)
                   close()
@@ -229,7 +253,7 @@ function BoardCard({ b, onChange }: { b: BoardMeta; onChange: () => void }) {
                   onChange()
                 }}
               >
-                <Trash size={15} /> {confirmDel ? 'Click again to delete' : 'Delete'}
+                <Trash size={14} /> {confirmDel ? 'Delete permanently' : 'Delete'}
               </button>
             </div>
           )}

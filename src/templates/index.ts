@@ -98,19 +98,19 @@ function buildFlowchart(): El[] {
   const at = (w: number, y: number) => ({ x: -w / 2, y })
 
   const p = at(160, 0)
-  const start = createShape('ellipse', p.x, p.y, 160, 64, s('#D3F9D8'), 'Start')
+  const start = createShape('ellipse', p.x, p.y, 160, 64, s('#E4EFEC'), 'Start')
   const q = at(240, 120)
-  const input = createShape('parallelogram', q.x, q.y, 240, 80, s('#DBEAFE'), 'Read order form')
+  const input = createShape('parallelogram', q.x, q.y, 240, 80, s('#E9EDF7'), 'Read order form')
   const r = at(220, 256)
-  const validate = createShape('rounded', r.x, r.y, 220, 80, s('#EDE7FF'), 'Validate fields')
+  const validate = createShape('rounded', r.x, r.y, 220, 80, s('#ECE9F3'), 'Validate fields')
   const d = at(200, 392)
-  const decision = createShape('diamond', d.x, d.y, 200, 120, s('#FFF3BF'), 'Valid?')
+  const decision = createShape('diamond', d.x, d.y, 200, 120, s('#F5EFDC'), 'Valid?')
   const c = at(180, 568)
-  const db = createShape('cylinder', c.x, c.y, 180, 100, s('#FFE3F7'), 'Save to DB')
+  const db = createShape('cylinder', c.x, c.y, 180, 100, s('#F2EBE3'), 'Save to DB')
   const e = at(160, 724)
-  const end = createShape('ellipse', e.x, e.y, 160, 64, s('#D3F9D8'), 'End')
+  const end = createShape('ellipse', e.x, e.y, 160, 64, s('#E4EFEC'), 'End')
   // "No" branch sits to the right of the decision, vertically centred on it.
-  const error = createShape('rounded', 220, 452 - 40, 200, 80, s('#FFE3E3'), 'Show error')
+  const error = createShape('rounded', 220, 452 - 40, 200, 80, s('#F4E4E1'), 'Show error')
 
   const title = centredHeading('Checkout flow', 0, -32, 36, { stroke: '#1e1e24' })
 
@@ -215,16 +215,16 @@ interface MindTree {
 
 function buildMindmap(): El[] {
   const st = defaultStyle()
-  const root = createMindNode(0, 0, 'Product launch 🚀', st)
+  const root = createMindNode(0, 0, 'Product launch', st)
 
   const right: MindSpec[] = [
-    { text: 'Marketing 📣', children: [{ text: 'Landing page' }, { text: 'Launch email' }, { text: 'Social teasers' }] },
-    { text: 'Engineering 🛠️', children: [{ text: 'Feature freeze' }, { text: 'Load testing' }, { text: 'Rollback plan' }] },
-    { text: 'Timeline 📅', children: [{ text: 'Beta — Mar 3' }, { text: 'GA — Mar 24' }] },
+    { text: 'Marketing', children: [{ text: 'Landing page' }, { text: 'Launch email' }, { text: 'Social teasers' }] },
+    { text: 'Engineering', children: [{ text: 'Feature freeze' }, { text: 'Load testing' }, { text: 'Rollback plan' }] },
+    { text: 'Timeline', children: [{ text: 'Beta — Mar 3' }, { text: 'GA — Mar 24' }] },
   ]
   const left: MindSpec[] = [
-    { text: 'Sales 💼', children: [{ text: 'Pricing tiers' }, { text: 'Demo script' }, { text: 'Partner outreach' }] },
-    { text: 'Support 🎧', children: [{ text: 'FAQ & docs' }, { text: 'On-call rota' }] },
+    { text: 'Sales', children: [{ text: 'Pricing tiers' }, { text: 'Demo script' }, { text: 'Partner outreach' }] },
+    { text: 'Support', children: [{ text: 'FAQ & docs' }, { text: 'On-call rota' }] },
   ]
 
   const out: El[] = [root]
@@ -313,7 +313,7 @@ function buildKanban(): El[] {
       ],
     },
     {
-      name: 'Done ✅',
+      name: 'Done',
       tasks: [
         ['Set up CI pipeline', LIME],
         ['Ship v1.2 release notes', LIME],
@@ -345,7 +345,7 @@ function buildRetro(): El[] {
   const out: El[] = [heading('Sprint 24 retro', 0, -96, 36)]
 
   const went: [string, string][] = [
-    ['Shipped search on time 🎉', LIME],
+    ['Shipped search on time', LIME],
     ['Pairing on the tricky migration', LIME],
     ['Fast PR reviews this sprint', YELLOW],
   ]
@@ -358,12 +358,12 @@ function buildRetro(): El[] {
   const x0 = 0
   const x1 = colW + gap
   const x2 = 2 * (colW + gap)
-  out.push(createFrame(x0, 0, colW, frameH, 'Went well 😀'))
+  out.push(createFrame(x0, 0, colW, frameH, 'Went well'))
   went.forEach(([t, c], j) => out.push(sticky(x0 + pad, pad + j * (sh + pad), sw, sh, c, t)))
-  out.push(createFrame(x1, 0, colW, frameH, 'To improve 🤔'))
+  out.push(createFrame(x1, 0, colW, frameH, 'To improve'))
   improve.forEach(([t, c], j) => out.push(sticky(x1 + pad, pad + j * (sh + pad), sw, sh, c, t)))
 
-  out.push(createFrame(x2, 0, colW, frameH, 'Action items 🎯'))
+  out.push(createFrame(x2, 0, colW, frameH, 'Action items'))
   const actions = todo(x2 + pad, pad, sw, 'Action items', [
     ['Quarantine flaky tests — Priya', false],
     ['Freeze scope after planning — Sam', false],
@@ -371,7 +371,7 @@ function buildRetro(): El[] {
     ['Share retro notes in #team', true],
   ])
   out.push(actions)
-  out.push(sticky(x2 + pad, actions.y + actions.h + pad, sw, sh, BLUE, 'Revisit these at next retro 🔁'))
+  out.push(sticky(x2 + pad, actions.y + actions.h + pad, sw, sh, BLUE, 'Revisit these at next retro'))
   return out
 }
 
@@ -385,10 +385,10 @@ function buildSwot(): El[] {
   const sw = (qw - pad * 3) / 2
   const sh = 120
   const quads: { title: string; fill: string; stroke: string; sticky: string; notes: string[] }[] = [
-    { title: '💪 Strengths', fill: '#D3F9D8', stroke: '#12B886', sticky: LIME, notes: ['Loyal early adopters', 'Fast release cadence', 'Works fully offline'] },
-    { title: '⚠️ Weaknesses', fill: '#FFE3E3', stroke: '#FA5252', sticky: PINK, notes: ['Small sales team', 'No mobile app yet', 'Thin documentation'] },
-    { title: '🌱 Opportunities', fill: '#DBEAFE', stroke: '#2F80ED', sticky: BLUE, notes: ['Education market', 'Integrations marketplace', 'Remote-first teams'] },
-    { title: '🌩️ Threats', fill: '#FFF3BF', stroke: '#F59F00', sticky: YELLOW, notes: ['Big incumbents bundling', 'Price-sensitive buyers', 'Privacy regulation'] },
+    { title: 'Strengths', fill: '#E4EFEC', stroke: '#3B7A6E', sticky: LIME, notes: ['Loyal early adopters', 'Fast release cadence', 'Works fully offline'] },
+    { title: 'Weaknesses', fill: '#F4E4E1', stroke: '#A2453B', sticky: PINK, notes: ['Small sales team', 'No mobile app yet', 'Thin documentation'] },
+    { title: 'Opportunities', fill: '#E9EDF7', stroke: '#4F6D8A', sticky: BLUE, notes: ['Education market', 'Integrations marketplace', 'Remote-first teams'] },
+    { title: 'Threats', fill: '#F5EFDC', stroke: '#8A6D1F', sticky: YELLOW, notes: ['Big incumbents bundling', 'Price-sensitive buyers', 'Privacy regulation'] },
   ]
   const out: El[] = [centredHeading('SWOT analysis', qw + gap / 2, -32, 36)]
   quads.forEach((q, i) => {
@@ -412,7 +412,7 @@ function buildSwot(): El[] {
 function buildHabits(): El[] {
   const habit = createHabit(0, 0, defaultStyle())
   habit.title = 'Daily habits'
-  habit.habits = ['💧 Drink water', '📚 Read 20 min', '🏃 Move 30 min', '🧘 Meditate']
+  habit.habits = ['Drink water', 'Read 20 min', 'Move 30 min', 'Meditate']
   // Pre-fill a plausible streak for the days before today (today is column 6).
   const pattern = ['111101', '101110', '110111', '011011']
   pattern.forEach((row, h) => [...row].forEach((v, d) => v === '1' && (habit.cells[`${h}:${d}`] = true)))
@@ -424,7 +424,7 @@ function buildHabits(): El[] {
     ['Call mom', false],
     ['Evening walk', false],
   ])
-  return [heading('My week 🌱', 0, -80, 36), habit, today]
+  return [heading('My week', 0, -80, 36), habit, today]
 }
 
 /* ----------------------------------- logic ----------------------------------- */
@@ -446,7 +446,7 @@ function buildLogic(): El[] {
   const w = (s: Boxed, d: Boxed) => link(s, d, wire, { routing: 'elbow', endHead: 'none' })
   return [
     heading('Half adder', 0, -110, 32),
-    heading('Sum = A XOR B · Carry = A AND B', 0, -58, 16, { stroke: '#868E96', font: 'mono' }),
+    heading('Sum = A XOR B · Carry = A AND B', 0, -58, 16, { stroke: '#7A7D85', font: 'mono' }),
     a,
     b,
     xor,
@@ -466,7 +466,7 @@ function buildLogic(): El[] {
 
 function buildBrainstorm(): El[] {
   const st = defaultStyle()
-  const cloud = createShape('cloud', -170, -110, 340, 220, { ...st, fill: '#EDE7FF', stroke: '#7C5CFF', fontSize: 24 }, 'How might we make\nonboarding delightful?')
+  const cloud = createShape('cloud', -170, -110, 340, 220, { ...st, fill: '#ECE9F3', stroke: '#2E4A9E', fontSize: 24 }, 'How might we make\nonboarding delightful?')
   const ideas = [
     'Interactive product tour',
     'Sample data on first run',
@@ -474,7 +474,7 @@ function buildBrainstorm(): El[] {
     'Personal welcome video',
     'Templates gallery',
     'Buddy / mentor match',
-    'Celebrate first win 🎉',
+    'Celebrate first win',
     'Weekly tips email',
   ]
   const sw = 170
@@ -488,7 +488,7 @@ function buildBrainstorm(): El[] {
     const cy = Math.round(Math.sin(t) * ry)
     const s = sticky(cx - sw / 2, cy - sh / 2, sw, sh, STICKY_COLORS[i % STICKY_COLORS.length], text, 18)
     out.push(s)
-    out.push(link(cloud, s, { ...st, stroke: '#868E96' }, { routing: 'curve', endHead: 'none' }))
+    out.push(link(cloud, s, { ...st, stroke: '#7A7D85' }, { routing: 'curve', endHead: 'none' }))
   })
   return out
 }
@@ -497,13 +497,13 @@ function buildBrainstorm(): El[] {
 
 export const TEMPLATES: Template[] = [
   { id: 'blank', name: 'Blank board', description: 'Start from an empty canvas.', emoji: '⬜', build: () => [] },
-  { id: 'flowchart', name: 'Flowchart', description: 'Process flow with a decision, I/O, and a database step.', emoji: '🔀', build: buildFlowchart },
-  { id: 'er', name: 'Database schema', description: 'Users, orders, items and products with ER relations.', emoji: '🗄️', build: buildER },
-  { id: 'mindmap', name: 'Mind map', description: 'Product launch plan branching left and right.', emoji: '🧠', build: buildMindmap },
-  { id: 'kanban', name: 'Kanban', description: 'To do, Doing, Review and Done columns with tasks.', emoji: '📋', build: buildKanban },
-  { id: 'retro', name: 'Sprint retro', description: 'What went well, what to improve, and action items.', emoji: '🔁', build: buildRetro },
-  { id: 'swot', name: 'SWOT analysis', description: 'Strengths, weaknesses, opportunities and threats.', emoji: '🧭', build: buildSwot },
-  { id: 'habits', name: 'Habit tracker', description: 'Two-week habit grid plus a daily to-do list.', emoji: '🌱', build: buildHabits },
-  { id: 'logic', name: 'Logic circuit', description: 'Half adder built from XOR and AND gates.', emoji: '⚡', build: buildLogic },
-  { id: 'brainstorm', name: 'Brainstorm', description: 'Central question surrounded by idea stickies.', emoji: '💡', build: buildBrainstorm },
+  { id: 'flowchart', name: 'Flowchart', description: 'Process flow with a decision, I/O, and a database step.', emoji: '', build: buildFlowchart },
+  { id: 'er', name: 'Database schema', description: 'Users, orders, items and products with ER relations.', emoji: '', build: buildER },
+  { id: 'mindmap', name: 'Mind map', description: 'Product launch plan branching left and right.', emoji: '', build: buildMindmap },
+  { id: 'kanban', name: 'Kanban', description: 'To do, Doing, Review and Done columns with tasks.', emoji: '', build: buildKanban },
+  { id: 'retro', name: 'Sprint retro', description: 'What went well, what to improve, and action items.', emoji: '', build: buildRetro },
+  { id: 'swot', name: 'SWOT analysis', description: 'Strengths, weaknesses, opportunities and threats.', emoji: '', build: buildSwot },
+  { id: 'habits', name: 'Habit tracker', description: 'Two-week habit grid plus a daily to-do list.', emoji: '', build: buildHabits },
+  { id: 'logic', name: 'Logic circuit', description: 'Half adder built from XOR and AND gates.', emoji: '', build: buildLogic },
+  { id: 'brainstorm', name: 'Brainstorm', description: 'Central question surrounded by idea stickies.', emoji: '', build: buildBrainstorm },
 ]

@@ -47,6 +47,8 @@ export interface BoardState extends Scene {
   selection: string[]
   tool: Tool
   toolLocked: boolean
+  /** last used of pen / highlighter / laser */
+  lastDraw: Tool
   logicGate: import('./types').Gate
   stickyColor: string
   editing: Editing | null
@@ -91,8 +93,9 @@ export const useBoard = create<BoardState>((set, get) => ({
   selection: [],
   tool: 'select',
   toolLocked: false,
+  lastDraw: 'pen',
   logicGate: 'AND',
-  stickyColor: '#FFF07A',
+  stickyColor: '#F7E9A8',
   editing: null,
   style: defaultStyle(),
   past: [],
@@ -123,7 +126,8 @@ export const useBoard = create<BoardState>((set, get) => ({
     set((s) => ({ settings: { ...s.settings, ...v }, rev: s.rev + 1 }))
   },
   setTool(tool) {
-    set({ tool, editing: null, selection: tool === 'select' ? get().selection : [] })
+    const draw = tool === 'pen' || tool === 'highlighter' || tool === 'laser'
+    set({ tool, editing: null, selection: tool === 'select' ? get().selection : [], ...(draw ? { lastDraw: tool } : {}) })
   },
   setSelection(selection) {
     set({ selection })

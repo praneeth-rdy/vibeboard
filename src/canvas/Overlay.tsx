@@ -5,7 +5,7 @@ import { center, getBounds, pointAlong, resolveConnector, rotatePt, unionRects }
 import { isAutoHeight, isAutoSized } from '../model/factory'
 import type { Pt } from '../model/types'
 
-const ACCENT = '#7C5CFF'
+const ACCENT = '#2E4A9E'
 
 export function Overlay() {
   const elements = useBoard((s) => s.elements)
@@ -126,11 +126,11 @@ export function Overlay() {
   guides.forEach((g, i) => {
     if (g.x !== undefined) {
       const sx = g.x * vp.zoom + vp.x
-      parts.push(<line key={'gx' + i} x1={sx} x2={sx} y1={0} y2={size.h} stroke="#FF4FD8" strokeWidth={1} />)
+      parts.push(<line key={'gx' + i} x1={sx} x2={sx} y1={0} y2={size.h} stroke="#5C4B8A" strokeWidth={1} />)
     }
     if (g.y !== undefined) {
       const sy = g.y * vp.zoom + vp.y
-      parts.push(<line key={'gy' + i} x1={0} x2={size.w} y1={sy} y2={sy} stroke="#FF4FD8" strokeWidth={1} />)
+      parts.push(<line key={'gy' + i} x1={0} x2={size.w} y1={sy} y2={sy} stroke="#5C4B8A" strokeWidth={1} />)
     }
   })
 
@@ -141,7 +141,7 @@ export function Overlay() {
       const b = S(laser[i])
       const life = 1 - (now - laser[i].t) / 700
       if (life <= 0) continue
-      parts.push(<line key={'l' + i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#FF2E63" strokeWidth={5 * life + 1} strokeLinecap="round" opacity={life} />)
+      parts.push(<line key={'l' + i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#D64545" strokeWidth={5 * life + 1} strokeLinecap="round" opacity={life} />)
     }
   }
 

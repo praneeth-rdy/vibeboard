@@ -42,7 +42,7 @@ const HEAD_LABEL: Record<Arrowhead, string> = {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="text-[10px] font-bold tracking-wider text-[var(--muted)] uppercase">{title}</div>
+      <div className="field-label">{title}</div>
       {children}
     </div>
   )
@@ -100,14 +100,15 @@ export function StylePanel() {
   const locked = sel.length > 0 && sel.every((e) => e.locked)
 
   return (
-    <div data-ui className="panel pop absolute top-20 left-3 z-20 flex max-h-[calc(100%-7rem)] w-[232px] flex-col gap-4 overflow-y-auto rounded-2xl p-3.5">
+    <div data-ui className="panel pop absolute top-16 right-3 z-20 flex max-h-[calc(100%-18.5rem)] w-[248px] flex-col gap-3.5 overflow-y-auto rounded-xl p-3">
       {!onlySticky && (
         <Section title="Stroke">
           <div className="flex flex-wrap gap-1.5">
             {STROKE_COLORS.map((c) => (
               <button key={c} className="swatch" data-active={style.stroke === c} style={{ background: c }} onClick={() => applyStyle({ stroke: c })} aria-label={`Stroke ${c}`} />
             ))}
-            <label className="swatch relative cursor-pointer overflow-hidden" style={{ background: 'conic-gradient(red, yellow, lime, cyan, blue, magenta, red)' }} title="Custom colour">
+            <label className="swatch relative flex cursor-pointer items-center justify-center overflow-hidden text-[13px] leading-none text-[var(--muted)]" title="Custom colour">
+              +
               <input type="color" className="absolute inset-0 opacity-0" value={style.stroke.startsWith('#') && style.stroke.length === 7 ? style.stroke : '#000000'} onChange={(e) => applyStyle({ stroke: e.target.value })} />
             </label>
           </div>
@@ -119,7 +120,8 @@ export function StylePanel() {
             {(onlySticky ? STICKY_COLORS : FILL_COLORS).map((c) => (
               <button key={c} className={`swatch ${c === 'transparent' ? 'swatch-transparent' : ''}`} data-active={style.fill === c} style={c === 'transparent' ? undefined : { background: c }} onClick={() => applyStyle({ fill: c })} aria-label={`Fill ${c}`} />
             ))}
-            <label className="swatch relative cursor-pointer overflow-hidden" style={{ background: 'conic-gradient(red, yellow, lime, cyan, blue, magenta, red)' }} title="Custom colour">
+            <label className="swatch relative flex cursor-pointer items-center justify-center overflow-hidden text-[13px] leading-none text-[var(--muted)]" title="Custom colour">
+              +
               <input type="color" className="absolute inset-0 opacity-0" value={style.fill.startsWith('#') && style.fill.length === 7 ? style.fill : '#ffffff'} onChange={(e) => applyStyle({ fill: e.target.value })} />
             </label>
           </div>
@@ -150,10 +152,10 @@ export function StylePanel() {
           <Section title="Look">
             <div className="flex gap-1">
               <button className="chip flex-1" data-active={style.sketch} onClick={() => applyStyle({ sketch: true })}>
-                ✏️ Sketchy
+                Sketchy
               </button>
               <button className="chip flex-1" data-active={!style.sketch} onClick={() => applyStyle({ sketch: false })}>
-                📐 Clean
+                Clean
               </button>
             </div>
           </Section>
@@ -195,7 +197,7 @@ export function StylePanel() {
         <Section title="Text">
           <div className="flex gap-1">
             {(['hand', 'sans', 'mono'] as const).map((f) => (
-              <button key={f} className="chip flex-1" data-active={style.font === f} onClick={() => applyStyle({ font: f })} style={{ fontFamily: f === 'hand' ? 'Caveat' : f === 'mono' ? 'JetBrains Mono' : undefined, fontSize: f === 'hand' ? 16 : 12 }}>
+              <button key={f} className="chip flex-1" data-active={style.font === f} onClick={() => applyStyle({ font: f })} style={{ fontFamily: f === 'hand' ? 'Caveat' : f === 'mono' ? 'IBM Plex Mono' : undefined, fontSize: f === 'hand' ? 16 : 12 }}>
                 {f === 'hand' ? 'Hand' : f === 'sans' ? 'Sans' : 'Mono'}
               </button>
             ))}
@@ -221,7 +223,7 @@ export function StylePanel() {
           </div>
         </Section>
       )}
-      <Section title={`Opacity · ${Math.round(style.opacity * 100)}%`}>
+      <Section title={`Opacity ${Math.round(style.opacity * 100)}%`}>
         <input type="range" min={10} max={100} step={5} value={Math.round(style.opacity * 100)} onChange={(e) => applyStyle({ opacity: Number(e.target.value) / 100 })} />
       </Section>
       {sel.length > 0 && (

@@ -2,8 +2,8 @@ import type { FontKind } from './types'
 
 export const FONT_FAMILY: Record<FontKind, string> = {
   hand: "Caveat, 'Comic Sans MS', cursive",
-  sans: "'Space Grotesk', system-ui, sans-serif",
-  mono: "'JetBrains Mono', ui-monospace, monospace",
+  sans: "'IBM Plex Sans', system-ui, sans-serif",
+  mono: "'IBM Plex Mono', ui-monospace, monospace",
 }
 
 /** Caveat is visually small, so it is drawn larger than the nominal size. */

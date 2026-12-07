@@ -54,10 +54,10 @@ export function BoardPage({ id }: { id: string }) {
   if (state === 'missing')
     return (
       <div className="flex h-full flex-col items-center justify-center gap-3">
-        <div className="text-5xl">🫥</div>
-        <div className="text-lg font-semibold">This board doesn't exist in this browser.</div>
-        <button className="chip" onClick={() => navigate('#/')}>
-          Back to boards
+        <div className="text-base font-medium">This board isn't saved in this browser.</div>
+        <p className="max-w-sm text-center text-[var(--muted)]">Boards are stored locally, so a link only opens on the device it was made on. Export the board as JSON to move it.</p>
+        <button className="btn-secondary" onClick={() => navigate('/')}>
+          All boards
         </button>
       </div>
     )
@@ -89,8 +89,8 @@ export function BoardPage({ id }: { id: string }) {
       <Minimap />
       <Dialogs />
       {dragOver && (
-        <div className="pointer-events-none absolute inset-3 z-40 flex items-center justify-center rounded-3xl border-2 border-dashed border-[#7C5CFF] bg-[#7C5CFF]/10 text-lg font-semibold text-[#7C5CFF]">
-          Drop to import ✨
+        <div className="pointer-events-none absolute inset-3 z-40 flex items-center justify-center rounded-2xl border-2 border-dashed border-[var(--accent)] bg-[var(--accent-soft)] text-base font-medium text-[var(--accent)]">
+          Drop files to import them onto this board
         </div>
       )}
     </div>

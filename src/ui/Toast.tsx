@@ -22,7 +22,7 @@ export function Toaster() {
       {list.map((t) => (
         <div
           key={t.id}
-          className={`pop panel rounded-2xl px-4 py-2 text-sm font-medium ${t.tone === 'error' ? 'text-red-500' : t.tone === 'success' ? 'text-emerald-500' : ''}`}
+          className={`pop panel rounded-lg px-3.5 py-2 text-[13px] shadow-[var(--shadow-lg)] ${t.tone === 'error' ? 'border-l-2 border-l-[#A2453B]' : ''}`}
         >
           {t.text}
         </div>

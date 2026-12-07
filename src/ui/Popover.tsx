@@ -29,25 +29,36 @@ export function Popover({
       window.removeEventListener('keydown', onKey)
     }
   }, [open])
-  const pos =
-    side === 'bottom' ? 'top-full mt-2' : side === 'top' ? 'bottom-full mb-2' : 'left-full ml-2 top-0'
-  const al = side === 'right' ? '' : align === 'start' ? 'left-0' : align === 'end' ? 'right-0' : 'left-1/2 -translate-x-1/2'
+  const pos = side === 'bottom' ? 'top-full mt-2' : side === 'top' ? 'bottom-full mb-2' : 'left-full ml-3'
+  const al =
+    side === 'right'
+      ? align === 'start'
+        ? 'top-0'
+        : align === 'end'
+          ? 'bottom-0'
+          : 'top-1/2 -translate-y-1/2'
+      : align === 'start'
+        ? 'left-0'
+        : align === 'end'
+          ? 'right-0'
+          : 'left-1/2 -translate-x-1/2'
   const close = () => setOpen(false)
   return (
     <div ref={ref} className="relative" data-ui>
       {trigger(open, () => setOpen((o) => !o))}
       {open && (
-        <div className={`pop panel absolute z-40 rounded-2xl p-2 ${pos} ${al} ${className}`}>{typeof children === 'function' ? children(close) : children}</div>
+        <div className={`pop panel absolute z-40 rounded-xl p-1.5 shadow-[var(--shadow-lg)] ${pos} ${al} ${className}`}>{typeof children === 'function' ? children(close) : children}</div>
       )}
     </div>
   )
 }
 
-export function Tip({ label, children }: { label: string; children: ReactNode }) {
+export function Tip({ label, children, side = 'bottom' }: { label: string; children: ReactNode; side?: 'bottom' | 'right' }) {
+  const pos = side === 'right' ? 'left-full top-1/2 ml-2 -translate-y-1/2' : 'top-full left-1/2 mt-2 -translate-x-1/2'
   return (
     <div className="group relative">
       {children}
-      <div className="pointer-events-none absolute top-full left-1/2 z-50 mt-2 -translate-x-1/2 rounded-lg bg-[#0e0e14] px-2 py-1 text-[11px] font-medium whitespace-nowrap text-white opacity-0 transition-opacity delay-300 group-hover:opacity-100">
+      <div className={`pointer-events-none absolute ${pos} z-50 rounded-md bg-[var(--primary)] px-2 py-1 text-[11px] font-medium whitespace-nowrap text-[var(--on-primary)] opacity-0 transition-opacity delay-300 group-hover:opacity-100`}>
         {label}
       </div>
     </div>

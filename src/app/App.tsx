@@ -5,21 +5,39 @@ import { Toaster } from '../ui/Toast'
 
 type Route = { name: 'home' } | { name: 'board'; id: string }
 
-function parse(hash: string): Route {
-  const m = hash.match(/^#\/b\/([\w-]+)/)
+// Clean URLs under the deploy base (e.g. /vibeboard/b/:id). GitHub Pages serves 404.html
+// (a copy of index.html) for unknown paths, so a refresh on a deep link boots the app here.
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, '')
+
+function parse(path: string): Route {
+  const rel = path.startsWith(BASE) ? path.slice(BASE.length) : path
+  const m = rel.match(/^\/b\/([\w-]+)/)
   return m ? { name: 'board', id: m[1] } : { name: 'home' }
 }
 
+/** Navigate to an app path such as '/' or '/b/:id'. */
 export const navigate = (to: string) => {
-  window.location.hash = to
+  const url = BASE + (to.startsWith('/') ? to : '/' + to)
+  if (url === window.location.pathname) return
+  window.history.pushState(null, '', url)
+  window.dispatchEvent(new PopStateEvent('popstate'))
+}
+
+// Old hash links (#/b/:id) still open the right board.
+function migrateHash() {
+  const m = window.location.hash.match(/^#(\/.*)$/)
+  if (m) window.history.replaceState(null, '', BASE + m[1])
 }
 
 export function App() {
-  const [route, setRoute] = useState<Route>(() => parse(window.location.hash))
+  const [route, setRoute] = useState<Route>(() => {
+    migrateHash()
+    return parse(window.location.pathname)
+  })
   useEffect(() => {
-    const on = () => setRoute(parse(window.location.hash))
-    window.addEventListener('hashchange', on)
-    return () => window.removeEventListener('hashchange', on)
+    const on = () => setRoute(parse(window.location.pathname))
+    window.addEventListener('popstate', on)
+    return () => window.removeEventListener('popstate', on)
   }, [])
   return (
     <>

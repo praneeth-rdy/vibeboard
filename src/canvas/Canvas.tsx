@@ -118,7 +118,7 @@ export function Canvas() {
                 draft.highlighter ? Math.max(useBoard.getState().style.strokeWidth, 4) * 2 : useBoard.getState().style.strokeWidth,
                 draft.highlighter,
               )}
-              fill={draft.highlighter && useBoard.getState().style.stroke === '#1e1e24' ? '#FFD43B' : useBoard.getState().style.stroke}
+              fill={draft.highlighter && useBoard.getState().style.stroke === '#1e1e24' ? '#F1D36B' : useBoard.getState().style.stroke}
               opacity={draft.highlighter ? 0.45 : 1}
             />
           )}
