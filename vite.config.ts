@@ -2,13 +2,13 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
-import { copyFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import type { Plugin } from 'vite'
 
 const BASE = process.env.BASE_PATH ?? '/vibeboard/'
 // Absolute URL of the deployed site, for Open Graph tags (social previews need absolute image URLs).
-const SITE_URL = (process.env.SITE_URL ?? 'https://praneeth-rdy.github.io').replace(/\/$/, '') + BASE
+const SITE_URL = (process.env.SITE_URL ?? 'https://praneeth-rdy.com').replace(/\/$/, '') + BASE
 const siteUrl = (): Plugin => ({
   name: 'site-url',
   transformIndexHtml: (html) => html.replaceAll('%SITE_URL%', SITE_URL),
@@ -34,7 +34,8 @@ const tagManager = (): Plugin => ({
 })
 
 // GitHub Pages has no rewrites: it serves 404.html for unknown paths, so ship the app shell
-// as 404.html too and deep links like /vibeboard/b/:id survive a refresh.
+// as 404.html too and deep links like /vibeboard/b/:id survive a refresh. Boards live in the
+// visitor's browser, so 404.html is kept out of search results. Also writes sitemap.xml.
 const pagesSpaFallback = (): Plugin => {
   let outDir = 'dist'
   return {
@@ -44,7 +45,17 @@ const pagesSpaFallback = (): Plugin => {
       outDir = resolve(c.root, c.build.outDir)
     },
     closeBundle() {
-      copyFileSync(resolve(outDir, 'index.html'), resolve(outDir, '404.html'))
+      const html = readFileSync(resolve(outDir, 'index.html'), 'utf8')
+      const fallback = html
+        .replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex, follow" />')
+        .replace(/<link rel="canonical"[^>]*>\s*/, '')
+        .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\s*/, '')
+      writeFileSync(resolve(outDir, '404.html'), fallback)
+      const today = new Date().toISOString().slice(0, 10)
+      writeFileSync(
+        resolve(outDir, 'sitemap.xml'),
+        `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${SITE_URL}</loc><lastmod>${today}</lastmod></url>\n</urlset>\n`,
+      )
     },
   }
 }
