@@ -26,14 +26,14 @@ function fromJson(text: string, fallbackName: string): ImportResult {
   try {
     data = JSON.parse(text)
   } catch {
-    throw new Error("This file isn't valid JSON.")
+    throw new Error("It isn't valid JSON.")
   }
   if (isVibeDoc(data)) {
     const d = parseDoc(data)
     return { kind: 'doc', name: d.name || fallbackName, elements: d.elements, dropped: d.dropped }
   }
   if (isExcalidraw(data)) return { kind: 'elements', elements: fromExcalidraw(data), source: 'excalidraw' }
-  throw new Error("This JSON file isn't a vibeboard or Excalidraw file.")
+  throw new Error("It isn't a vibeboard or Excalidraw file.")
 }
 
 const rootTag = (xml: string) => xml.replace(/^﻿/, '').replace(/<\?xml[^>]*\?>/, '').replace(/<!--[\s\S]*?-->/g, '').replace(/<!DOCTYPE[^>]*>/i, '').trim().match(/^<([A-Za-z_][\w.-]*)/)?.[1]
@@ -45,7 +45,7 @@ async function fromXml(text: string, fallbackName: string): Promise<ImportResult
     return { kind: 'doc', name: d.name || fallbackName, elements: d.elements, dropped: d.dropped }
   }
   if (tag === 'mxfile' || tag === 'mxGraphModel') return { kind: 'elements', elements: await fromDrawio(text), source: 'drawio' }
-  throw new Error("This XML file isn't a vibeboard or draw.io file.")
+  throw new Error("It isn't a vibeboard or draw.io file.")
 }
 
 const extractMermaid = (md: string) => md.match(/```mermaid[^\n]*\n([\s\S]*?)```/)?.[1] ?? null
@@ -60,7 +60,7 @@ const readDataURL = (blob: Blob) =>
   new Promise<string>((resolve, reject) => {
     const r = new FileReader()
     r.onload = () => resolve(String(r.result))
-    r.onerror = () => reject(new Error("Couldn't read the image."))
+    r.onerror = () => reject(new Error('The image data is unreadable.'))
     r.readAsDataURL(blob)
   })
 
@@ -90,7 +90,7 @@ export function svgSize(svg: string): { w: number; h: number } {
 }
 
 async function svgToElement(text: string): Promise<El> {
-  if (!/<svg\b/i.test(text)) throw new Error("This SVG file couldn't be read.")
+  if (!/<svg\b/i.test(text)) throw new Error('It has no SVG markup.')
   const { w, h } = svgSize(text)
   const src = 'data:image/svg+xml;base64,' + bytesToBase64(new TextEncoder().encode(text))
   return createImage(0, 0, w, h, src)
@@ -117,9 +117,9 @@ export async function imageFileToElement(file: Blob): Promise<El> {
   const type = file.type.toLowerCase()
   const name = file instanceof File ? file.name : ''
   if (type === 'image/svg+xml' || extOf(name) === 'svg') return svgToElement(await file.text())
-  if (type && !/^image\/(png|jpe?g|gif|webp)$/.test(type)) throw new Error('Only PNG, JPEG, GIF, WebP and SVG images are supported.')
+  if (type && !/^image\/(png|jpe?g|gif|webp)$/.test(type)) throw new Error('Images can be PNG, JPEG, GIF, WebP or SVG.')
   let src = await readDataURL(file)
-  if (!src.startsWith('data:image/')) throw new Error("This image couldn't be read.")
+  if (!src.startsWith('data:image/')) throw new Error('The image data is unreadable.')
   const { w, h, source } = await naturalSize(file, src)
   let ow = w
   let oh = h
@@ -163,19 +163,19 @@ export async function importFile(file: File): Promise<ImportResult> {
 
   const text = await file.text()
   const trimmed = text.replace(/^﻿/, '').trim()
-  if (!trimmed) throw new Error('This file is empty.')
+  if (!trimmed) throw new Error("It's empty.")
 
   if (ext === 'json' || ext === 'vibeboard' || ext === 'excalidraw') return fromJson(trimmed, fallbackName)
   if (ext === 'xml' || ext === 'drawio') return fromXml(trimmed, fallbackName)
   if (ext === 'mmd' || ext === 'mermaid' || ext === 'md' || ext === 'markdown' || ext === 'txt') {
     const def = ext === 'md' || ext === 'markdown' ? (extractMermaid(trimmed) ?? trimmed) : trimmed
     if (looksLikeMermaid(def)) return mermaidResult(def)
-    throw new Error(ext === 'md' || ext === 'markdown' ? 'No ```mermaid diagram found in this Markdown file.' : "This file doesn't look like a Mermaid diagram.")
+    throw new Error(ext === 'md' || ext === 'markdown' ? 'It has no ```mermaid block.' : "It doesn't look like a Mermaid diagram.")
   }
 
   const sniffed = await importText(trimmed, fallbackName)
   if (sniffed) return sniffed
-  throw new Error(`Can't import ${ext ? `.${ext}` : 'this kind of'} files. Supported: vibeboard (.json/.xml), Excalidraw, draw.io, Mermaid and images.`)
+  throw new Error(`${ext ? `.${ext} files` : 'This kind of file'} can't be imported. Use vibeboard JSON or XML, Excalidraw, draw.io, Mermaid or an image.`)
 }
 
 export async function importText(text: string, fallbackName = 'Pasted board'): Promise<ImportResult | null> {

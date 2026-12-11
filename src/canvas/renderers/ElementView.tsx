@@ -20,6 +20,7 @@ import { connectorPath, endAngle, hashSeed, pointAlong, resolveConnector } from 
 import { arrowhead, dashArray, freehandPath, roughLine, roughShape, shapePath } from '../paths'
 import { HABIT, TABLE, TODO } from '../../model/factory'
 import { gatePath } from '../logic'
+import { landing } from '../ui'
 
 export type RenderMode = 'live' | 'export'
 
@@ -122,18 +123,19 @@ function TextView({ el, editingField }: ViewProps & { el: TextEl }) {
 
 function Sticky({ el, mode, editingField }: ViewProps & { el: StickyEl }) {
   const { w, h, style } = el
+  // brand: real sticky palette, 4px corners, a soft shadow
   return (
-    <>
-      <path d={`M1,3 H${w + 1} V${h + 2} H1 Z`} fill="#000" opacity={0.05} />
-      <path d={`M0,0 H${w} V${h - 18} L${w - 18},${h} H0 Z`} fill={style.fill} />
-      <path d={`M${w},${h - 18} L${w - 18},${h - 18} L${w - 18},${h} Z`} fill="#000" opacity={0.07} />
+    <g className={mode === 'live' && landing.has(el.id) ? 'land' : undefined}>
+      <rect x={0} y={3} width={w} height={h} rx={4} fill="#000" opacity={0.04} />
+      <rect x={0.5} y={1.5} width={w - 1} height={h} rx={4} fill="#000" opacity={0.05} />
+      <rect x={0} y={0} width={w} height={h} rx={4} fill={style.fill} />
       {mode === 'live' && !el.text && editingField !== 'text' && (
         <text x={16} y={30} fontFamily={FONT_FAMILY[style.font]} fontSize={style.fontSize * fontScale(style.font)} fill="#000" opacity={0.25} style={{ pointerEvents: 'none' }}>
           Double-click to write…
         </text>
       )}
       <TextBlock text={el.text} x={0} y={0} w={w} h={h} style={{ ...style, stroke: '#1e1e24' }} color="#1e1e24" valign="top" pad={16} editKey="text" hidden={editingField === 'text'} />
-    </>
+    </g>
   )
 }
 

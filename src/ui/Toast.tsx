@@ -22,7 +22,8 @@ export function Toaster() {
       {list.map((t) => (
         <div
           key={t.id}
-          className={`pop panel rounded-lg px-3.5 py-2 text-[13px] shadow-[var(--shadow-lg)] ${t.tone === 'error' ? 'border-l-2 border-l-[#A2453B]' : ''}`}
+          role={t.tone === 'error' ? 'alert' : 'status'}
+          className={`pop toast max-w-[min(92vw,520px)] rounded-lg px-3.5 py-2 text-[13px] ${t.tone === 'error' ? 'error' : ''}`}
         >
           {t.text}
         </div>

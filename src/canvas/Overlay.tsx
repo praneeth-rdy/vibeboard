@@ -5,7 +5,8 @@ import { center, getBounds, pointAlong, resolveConnector, rotatePt, unionRects }
 import { isAutoHeight, isAutoSized } from '../model/factory'
 import type { Pt } from '../model/types'
 
-const ACCENT = '#2E4A9E'
+// follows the theme: Indigo on light, Periwinkle on dark
+const ACCENT = 'var(--accent)'
 
 export function Overlay() {
   const elements = useBoard((s) => s.elements)
@@ -110,6 +111,15 @@ export function Overlay() {
         }
       }
     }
+  }
+  // selection handles fade in (settle, 180ms) each time the selection changes; they never bounce
+  if (parts.length) {
+    const sel = parts.splice(0)
+    parts.push(
+      <g key={'sel:' + selection.join(',')} className="fade-in">
+        {sel}
+      </g>,
+    )
   }
 
   if (bindTarget && elements[bindTarget]) {

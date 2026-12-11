@@ -12,11 +12,17 @@ import { placeElements, zoomToFit, zoomToSelection, selectAll, duplicateSelectio
 import { TOOL_KEYS } from '../app/shortcuts'
 import { navigate } from '../app/App'
 import { createBoard } from '../persistence/db'
+import { InlineBusy, ProgressBar } from '../brand/motion'
 
-export function Modal({ title, children, onClose, wide }: { title: string; children: ReactNode; onClose: () => void; wide?: boolean }) {
+export function Modal({ title, children, onClose, wide, progress }: { title: string; children: ReactNode; onClose: () => void; wide?: boolean; progress?: boolean }) {
   return (
     <div data-ui className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={`pop panel w-full ${wide ? 'max-w-3xl' : 'max-w-md'} max-h-[85vh] overflow-y-auto rounded-xl p-5 shadow-[var(--shadow-lg)]`} role="dialog" aria-label={title}>
+      <div className={`pop panel w-full ${wide ? 'max-w-3xl' : 'max-w-md'} relative max-h-[85vh] overflow-y-auto rounded-xl p-5 shadow-[var(--shadow-lg)]`} role="dialog" aria-label={title}>
+        {progress && (
+          <div className="absolute inset-x-0 top-0 overflow-hidden rounded-t-xl">
+            <ProgressBar />
+          </div>
+        )}
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-[16px] font-semibold">{title}</h2>
           <button className="tool-btn h-8 w-8" onClick={onClose} aria-label="Close">
@@ -91,10 +97,10 @@ function ExportDialog() {
       } else {
         download(await renderPdf(scene, { ...o, scale, perFrame: perFrame && hasFrames, background: o.background ?? '#ffffff' }), `${base}.pdf`)
       }
-      toast(`Exported ${fmt.toUpperCase()}`, 'success')
+      toast(`${o.ids ? 'Selection' : 'Board'} exported as ${fmt.toUpperCase()}`, 'success')
       close()
     } catch (e) {
-      toast(`Export failed: ${(e as Error).message}`, 'error')
+      toast(`Couldn't export the board. ${(e as Error).message}`, 'error')
     } finally {
       setBusy(false)
     }
@@ -110,7 +116,7 @@ function ExportDialog() {
   const isImage = fmt === 'png' || fmt === 'svg' || fmt === 'pdf'
 
   return (
-    <Modal title="Export" onClose={close}>
+    <Modal title="Export" onClose={close} progress={busy && fmt === 'pdf'}>
       <div className="mb-4 flex h-40 items-center justify-center overflow-hidden rounded-lg border border-[var(--border)] bg-[repeating-conic-gradient(#8881_0_25%,transparent_0_50%)] bg-[length:16px_16px]">
         {preview ? <img src={preview} alt="Export preview" className="max-h-full max-w-full object-contain" /> : <span className="text-sm text-[var(--muted)]">Nothing to export yet</span>}
       </div>
@@ -141,7 +147,7 @@ function ExportDialog() {
         )}
       </div>
       <button className="btn-primary mt-5 h-10 w-full" onClick={run} disabled={busy}>
-        {busy ? 'Exporting…' : `Download ${fmt.toUpperCase()}`}
+        {busy ? <InlineBusy label={`Exporting ${fmt.toUpperCase()}`} /> : `Download ${fmt.toUpperCase()}`}
       </button>
     </Modal>
   )
@@ -218,7 +224,7 @@ function MermaidDialog() {
     const ok = await importTextIntoBoard(text)
     setBusy(false)
     if (ok) close()
-    else toast('That text isn’t Mermaid. Start with a diagram type such as flowchart, erDiagram or mindmap.', 'error')
+    else toast('That text isn’t Mermaid. Start with a diagram type, such as flowchart, erDiagram or mindmap.', 'error')
   }
   return (
     <Modal title="Import Mermaid" onClose={close} wide>
@@ -233,7 +239,7 @@ function MermaidDialog() {
         autoFocus
       />
       <button className="btn-primary mt-3 h-10 w-full" onClick={run} disabled={busy}>
-        {busy ? 'Converting…' : 'Insert diagram'}
+        {busy ? <InlineBusy label="Converting" /> : 'Insert diagram'}
       </button>
     </Modal>
   )
@@ -248,7 +254,7 @@ export function TemplateGrid({ onPick }: { onPick: (id: string) => void }) {
         <button key={t.id} className="group flex flex-col items-start gap-1 rounded-lg border border-[var(--border)] p-3 text-left transition-colors hover:border-[var(--border-strong)]" onClick={() => onPick(t.id)}>
           {(() => {
             const I = TEMPLATE_ICONS[t.id] ?? Plus
-            return <I size={18} strokeWidth={1.75} />
+            return <I size={18} />
           })()}
           <span className="mt-1 text-[13px] font-medium">{t.name}</span>
           <span className="text-[12px] leading-snug text-[var(--muted)]">{t.description}</span>

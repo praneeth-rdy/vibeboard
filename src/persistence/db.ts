@@ -42,7 +42,7 @@ export async function loadBoard(id: string) {
   return { meta, doc }
 }
 
-export async function saveBoard(meta: Pick<BoardMeta, 'id' | 'name'> & { thumbnail?: string }, doc: BoardDoc) {
+export async function saveBoard(meta: Pick<BoardMeta, 'id' | 'name'> & { thumbnail?: string; summary?: string }, doc: BoardDoc) {
   await db.transaction('rw', db.boards, db.docs, async () => {
     const prev = await db.boards.get(meta.id)
     await db.boards.put({
@@ -51,6 +51,7 @@ export async function saveBoard(meta: Pick<BoardMeta, 'id' | 'name'> & { thumbna
       createdAt: prev?.createdAt ?? Date.now(),
       updatedAt: Date.now(),
       thumbnail: meta.thumbnail ?? prev?.thumbnail,
+      summary: meta.summary ?? prev?.summary,
     })
     await db.docs.put(doc)
   })

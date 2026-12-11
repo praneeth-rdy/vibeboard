@@ -4,10 +4,10 @@ import { placeElements, zoomToSelection } from '../model/commands'
 import { importFile, importText, type ImportResult } from '../io/import'
 import { toast } from '../ui/Toast'
 
-function addToBoard(res: ImportResult, at?: Pt) {
+function addToBoard(res: ImportResult, at?: Pt, source = 'That file') {
   const els: El[] = res.elements
   if (!els.length) {
-    toast('Nothing to import in that file', 'error')
+    toast(`${source} has nothing to import.`, 'error')
     return false
   }
   placeElements(els, at)
@@ -21,9 +21,9 @@ function addToBoard(res: ImportResult, at?: Pt) {
 /** Import a file's contents into the open board. */
 export async function importIntoBoard(file: File, at?: Pt) {
   try {
-    return addToBoard(await importFile(file), at)
+    return addToBoard(await importFile(file), at, `"${file.name}"`)
   } catch (e) {
-    toast((e as Error).message || 'Import failed', 'error')
+    toast(`Couldn't read "${file.name}". ${(e as Error).message}`, 'error')
     return false
   }
 }
@@ -33,9 +33,9 @@ export async function importTextIntoBoard(text: string, at?: Pt) {
   try {
     const res = await importText(text)
     if (!res) return false
-    return addToBoard(res, at)
+    return addToBoard(res, at, 'The pasted text')
   } catch (e) {
-    toast((e as Error).message || 'Import failed', 'error')
+    toast(`Couldn't read the pasted text. ${(e as Error).message}`, 'error')
     return true
   }
 }

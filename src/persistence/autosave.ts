@@ -1,6 +1,12 @@
+import { create } from 'zustand'
 import { useBoard } from '../model/store'
 import { saveBoard } from './db'
 import { renderSvg } from '../io/export/render'
+import { describeBoard } from '../model/describe'
+
+/** 'saving' from the first unsaved edit until IndexedDB confirms the write; drives the indicator by the board name. */
+export const useSaveStatus = create<{ status: 'idle' | 'saving' | 'saved' }>(() => ({ status: 'idle' }))
+const setStatus = (status: 'idle' | 'saving' | 'saved') => useSaveStatus.setState({ status })
 
 /** Persist the open board to IndexedDB whenever it changes (debounced). Returns an unsubscribe fn. */
 export function startAutosave(): () => void {
@@ -8,13 +14,17 @@ export function startAutosave(): () => void {
   let thumbTimer: ReturnType<typeof setTimeout> | undefined
   let thumbnail: string | undefined
 
+  let dirty = false
   const save = async () => {
     const s = useBoard.getState()
     if (!s.boardId) return
+    const wasDirty = dirty
+    dirty = false
     await saveBoard(
-      { id: s.boardId, name: s.name, thumbnail },
+      { id: s.boardId, name: s.name, thumbnail, summary: describeBoard(s.order.map((id) => s.elements[id])) },
       { id: s.boardId, elements: s.elements, order: s.order, viewport: s.viewport, settings: s.settings },
     )
+    if (wasDirty && !dirty) setStatus('saved')
   }
 
   const makeThumb = async () => {
@@ -33,6 +43,10 @@ export function startAutosave(): () => void {
   }
 
   const schedule = (withThumb: boolean) => {
+    if (withThumb) {
+      dirty = true
+      setStatus('saving')
+    }
     clearTimeout(timer)
     timer = setTimeout(save, 400)
     if (withThumb) {
@@ -53,6 +67,7 @@ export function startAutosave(): () => void {
   }
   window.addEventListener('pagehide', flush)
 
+  setStatus('idle')
   return () => {
     unsub()
     window.removeEventListener('pagehide', flush)

@@ -18,7 +18,7 @@ import {
   layoutWidget,
 } from '../model/factory'
 import { center, getBounds, rectFromPts, rotatePt, unionRects } from '../model/geometry'
-import { clampZoom, screenToWorld, useUi, zoomAt } from './ui'
+import { clampZoom, markLanding, screenToWorld, useUi, zoomAt } from './ui'
 import { runWidgetAction } from '../model/commands'
 
 const SHAPE_TOOLS: Partial<Record<Tool, ShapeKind>> = {
@@ -287,6 +287,7 @@ export function useCanvasInput(ref: RefObject<HTMLDivElement | null>) {
           break
       }
       if (el) {
+        if (el.type === 'sticky') markLanding(el.id)
         st.addElements([el])
         finishTool()
         const f = el.type === 'text' || el.type === 'sticky' || el.type === 'mindnode' ? defaultEditField(el) : null

@@ -1,0 +1,15 @@
+VIBEBOARD BRAND BRIEF, v1.1, December 11, 2026
+
+WHAT: vibeboard is an infinite, local-first whiteboard for brainstorms, flowcharts, database schemas, mind maps, logic circuits, sticky notes, to-dos and habit trackers. It runs entirely in the browser: no account, no backend, boards saved in IndexedDB, works offline as a PWA. Imports Excalidraw, draw.io, Mermaid, SVG; exports PNG, SVG, PDF, JSON, XML.
+NAME: Always lowercase "vibeboard". A single canvas is "a board".
+BRAND LINE: think out loud, infinitely. (lowercase, with the period; the only brand line). Descriptor: An infinite canvas for thinking things through.
+IDEA: A board (graphite tile) crossed edge to edge by one wave, the vibe. The tile clips the wave so it continues beyond it, like the canvas. A periwinkle dot sits on the first crest.
+LOGO: 64 grid, tile #1F2329 radius 15; wave path M-2 36 C10 36 12 21 24 21 C36 21 38 43 50 43 C58 43 62 33 66 33, stroke #F4F4F2 5.5 round caps, clipped to the tile; dot #8EA2E4 r5 at (24,21) with a 2.5 #1F2329 ring. On dark UI add a 3-unit #3A3D44 tile edge. Wordmark: IBM Plex Sans 600, tracking -0.01em, lowercase. Never recolor the tile or dot, stop the wave inside the tile, change case or font, or add gradients, tilt or shadows.
+COLOR: Light UI: bg #F4F4F2, surface #FFFFFF, text #1C1F26, muted #696D75, border #E2E2DE, accent Indigo #2E4A9E. Dark UI: bg #141518, surface #1C1E22, text #E9EAEC, muted #979BA3, border #2A2D33, accent Periwinkle #8EA2E4 with #10131A on it. Errors Brick #A2453B. Chrome stays grey; color belongs to the board. Sticky notes #F7E9A8 #ECEAE4 #DDE8F5 #DCEBDF #F3E0CF #E6E1F0. Strokes #1E1E24 #2E4A9E #4F6D8A #3B7A6E #8A6D1F #A2453B #5C4B8A #7A7D85.
+TYPE: IBM Plex Sans for everything (600 headings, 500 UI, 400 body), Caveat 600 for one hand note per layout, IBM Plex Mono for shortcuts, ER tables, numbers. Sentence case; the name and brand line lowercase.
+GRAPHICS: The app's dot grid (20px). One wave per layout, the logo curve scaled up, running off both side edges, dot on the first crest. Real sticky palette, 4px corners, soft shadow, tilt 3 degrees max. No neon, 3D, stock photos, gradients or emoji decoration.
+MOTION: Calm and quick. quick 120ms ease-out; settle 180ms cubic-bezier(.2,.8,.2,1); land 300ms cubic-bezier(.34,1.56,.64,1) (only overshoot); wave 500ms cubic-bezier(.65,0,.35,1) for lines drawing. Pan and zoom stay 1:1. Respect reduced motion.
+ICONS: lucide-react, 24px, 2px stroke, round ends. Active tool fills with the accent.
+VOICE: The quiet craftsperson. Calm, exact, a little warm. Plain names (shape, connector, frame, widget), shortcuts and numbers. Honest about local-first: "Saved in this browser." No jokes in errors.
+AVOID: cloud, sync, collaborate (unless shipped), workspace, unleash, supercharge, seamless, revolutionary, AI-powered, magic.
+LICENSE NOTE: Source-available under PolyForm Noncommercial 1.0.0. Do not describe it as open source.

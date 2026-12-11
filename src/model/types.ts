@@ -195,6 +195,8 @@ export interface BoardMeta {
   createdAt: number
   updatedAt: number
   thumbnail?: string
+  /** Plain-language description of what is on the board, used as the preview's alt text. */
+  summary?: string
 }
 
 export interface BoardDoc extends Scene {

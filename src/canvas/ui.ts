@@ -93,3 +93,10 @@ export function viewportCenterWorld(): Pt {
   const r = visibleWorldRect()
   return { x: r.x + r.w / 2, y: r.y + r.h / 2 }
 }
+
+/** Notes created in this session animate in once ("land"); ids are dropped once the animation is over. */
+export const landing = new Set<string>()
+export function markLanding(id: string) {
+  landing.add(id)
+  setTimeout(() => landing.delete(id), 600)
+}

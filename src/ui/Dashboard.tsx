@@ -11,7 +11,7 @@ import {
   Trash,
   Upload,
 } from 'lucide-react'
-import { BRAND_NAME, BRAND_TAGLINE, Logo, Wordmark } from '../brand'
+import { BRAND_LINE, BRAND_NAME, BRAND_TAGLINE, Logo, Wordmark } from '../brand'
 import { createBoard, deleteBoard, duplicateBoard, listBoards, loadBoard, renameBoard } from '../persistence/db'
 import type { BoardMeta, El } from '../model/types'
 import { navigate } from '../app/App'
@@ -36,7 +36,7 @@ function ago(t: number) {
   if (h < 24) return `${h} h ago`
   const d = Math.round(h / 24)
   if (d < 30) return `${d} d ago`
-  return new Date(t).toLocaleDateString()
+  return new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
 export function Dashboard() {
@@ -62,12 +62,12 @@ export function Dashboard() {
     if (!f) return
     try {
       const res = await importFile(f)
-      if (!res.elements.length) return toast('That file has nothing to import.', 'error')
+      if (!res.elements.length) return toast(`"${f.name}" has nothing to import.`, 'error')
       const name = res.kind === 'doc' ? res.name : f.name.replace(/\.[^.]+$/, '')
       const id = await createBoard(name, scene(res.elements))
       navigate(`/b/${id}`)
     } catch (e) {
-      toast((e as Error).message || 'Import failed.', 'error')
+      toast(`Couldn't read "${f.name}". ${(e as Error).message}`, 'error')
     } finally {
       if (fileRef.current) fileRef.current.value = ''
     }
@@ -82,6 +82,7 @@ export function Dashboard() {
           <div className="flex items-center gap-2.5">
             <Logo size={26} />
             <Wordmark className="text-[16px]" />
+            <span className="ml-2 hidden text-[13px] text-[var(--muted)] sm:inline">{BRAND_LINE}</span>
           </div>
           <div className="flex items-center gap-1.5">
             <button className="btn-secondary h-8" onClick={() => fileRef.current?.click()} title="Open a file as a new board">
@@ -99,7 +100,7 @@ export function Dashboard() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.015em]">Boards</h1>
-            <p className="mt-1 text-[var(--muted)]">{BRAND_TAGLINE} Everything is saved in this browser.</p>
+            <p className="mt-1 text-[var(--muted)]">{BRAND_TAGLINE} Boards are saved in this browser.</p>
           </div>
           <button className="btn-primary" onClick={() => fromTemplate('blank')}>
             <Plus size={16} /> New board
@@ -118,7 +119,7 @@ export function Dashboard() {
                   className="group flex items-start gap-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-3 text-left transition-colors hover:border-[var(--border-strong)]"
                 >
                   <span className="mt-0.5 text-[var(--muted)] transition-colors group-hover:text-[var(--accent)]">
-                    <I size={18} strokeWidth={1.75} />
+                    <I size={18} />
                   </span>
                   <span className="min-w-0">
                     <span className="block text-[13px] font-medium">{t.name}</span>
@@ -174,7 +175,7 @@ function BoardCard({ b, onChange }: { b: BoardMeta; onChange: () => void }) {
     <div className="group overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface)] transition-colors hover:border-[var(--border-strong)]">
       <button className="block aspect-[16/10] w-full border-b border-[var(--border)] bg-[var(--bg)]" onClick={() => navigate(`/b/${b.id}`)} aria-label={`Open ${b.name}`}>
         {b.thumbnail ? (
-          <img src={b.thumbnail} alt="" className="h-full w-full object-contain p-4 dark:invert-[0.92] dark:hue-rotate-180" />
+          <img src={b.thumbnail} alt={b.summary ?? `Preview of ${b.name}`} className="h-full w-full object-contain p-4 dark:invert-[0.92] dark:hue-rotate-180" />
         ) : (
           <div className="flex h-full items-center justify-center text-[12px] text-[var(--muted)]">Empty board</div>
         )}
@@ -245,7 +246,7 @@ function BoardCard({ b, onChange }: { b: BoardMeta; onChange: () => void }) {
                 <Upload size={14} /> Export as JSON
               </button>
               <button
-                className="menu-item text-[#A2453B]"
+                className="menu-item danger"
                 onClick={async () => {
                   if (!confirmDel) return setConfirmDel(true)
                   close()

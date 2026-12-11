@@ -1,14 +1,15 @@
 import type { ComponentType } from 'react'
-import { BrainCircuit, CalendarCheck, Columns3, Cpu, Database, GitFork, Grid2x2, Lightbulb, RotateCcw } from 'lucide-react'
+import { ConnectorIcon, FlowchartIcon, FrameIcon, HabitTrackerIcon, LogicGateIcon, MindMapIcon, SchemaIcon, StickyNoteIcon, TodoIcon } from '../brand/icons'
 
-export const TEMPLATE_ICONS: Record<string, ComponentType<{ size?: number; strokeWidth?: number }>> = {
-  flowchart: GitFork,
-  er: Database,
-  mindmap: BrainCircuit,
-  kanban: Columns3,
-  retro: RotateCcw,
-  swot: Grid2x2,
-  habits: CalendarCheck,
-  logic: Cpu,
-  brainstorm: Lightbulb,
+/** Brand icons for templates (the brand book reserves them for templates, docs and onboarding). */
+export const TEMPLATE_ICONS: Record<string, ComponentType<{ size?: number }>> = {
+  flowchart: FlowchartIcon,
+  er: SchemaIcon,
+  mindmap: MindMapIcon,
+  kanban: TodoIcon,
+  retro: StickyNoteIcon,
+  swot: FrameIcon,
+  habits: HabitTrackerIcon,
+  logic: LogicGateIcon,
+  brainstorm: ConnectorIcon,
 }

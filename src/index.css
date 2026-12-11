@@ -4,8 +4,9 @@
 @import '@fontsource/ibm-plex-sans/600.css';
 @import '@fontsource/ibm-plex-sans/700.css';
 @import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
 @import '@fontsource/ibm-plex-mono/700.css';
-@import '@fontsource/caveat/400.css';
+@import '@fontsource/caveat/600.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -16,8 +17,9 @@
 }
 
 /*
- * Graphite & paper. One ink-blue accent, reserved for state
- * (active tool, selection, checked items) and never used as decoration.
+ * Tokens from the brand book (brand/tokens/vibeboard-tokens.css, v1.1).
+ * Graphite and paper chrome; one accent (Indigo light, Periwinkle dark) at most once per panel.
+ * Colour belongs to the board.
  */
 :root {
   --bg: #f4f4f2;
@@ -37,6 +39,19 @@
   --shadow: 0 1px 2px rgba(16, 18, 24, 0.04), 0 4px 14px -6px rgba(16, 18, 24, 0.08);
   --shadow-lg: 0 1px 2px rgba(16, 18, 24, 0.05), 0 16px 40px -16px rgba(16, 18, 24, 0.18);
   --logo-edge: transparent;
+  --brick: #a2453b;
+  --toast: #1f2329;
+  --on-toast: #f4f4f2;
+  /* brand mark */
+  --vb-tile: #1f2329;
+  --vb-wave: #f4f4f2;
+  --vb-dot: #8ea2e4;
+  /* motion: quick for hover/press, settle for panels and handles, land for arrivals (the only overshoot),
+     wave for lines drawing. Pan and zoom never use these. */
+  --vb-quick: 120ms ease-out;
+  --vb-settle: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --vb-land: 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  --vb-wave-draw: 500ms cubic-bezier(0.65, 0, 0.35, 1);
   color-scheme: light;
 }
 
@@ -58,6 +73,9 @@
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 14px -6px rgba(0, 0, 0, 0.45);
   --shadow-lg: 0 1px 2px rgba(0, 0, 0, 0.3), 0 16px 40px -16px rgba(0, 0, 0, 0.6);
   --logo-edge: #3a3d44;
+  --brick: #d07a70;
+  --toast: #2a2d33;
+  --on-toast: #e9eaec;
   color-scheme: dark;
 }
 
@@ -101,15 +119,15 @@ body,
   height: 34px;
   border-radius: 8px;
   color: var(--text);
-  transition: background 0.12s, color 0.12s;
+  transition: background var(--vb-quick), color var(--vb-quick);
   position: relative;
 }
 .tool-btn:hover {
   background: var(--hover);
 }
 .tool-btn[data-active='true'] {
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 .tool-btn:disabled {
   opacity: 0.35;
@@ -132,13 +150,13 @@ body,
   height: 36px;
   padding: 0 14px;
   border-radius: 8px;
-  background: var(--primary);
-  color: var(--on-primary);
+  background: var(--accent);
+  color: var(--on-accent);
   font-weight: 500;
-  transition: opacity 0.12s;
+  transition: background var(--vb-quick);
 }
 .btn-primary:hover {
-  opacity: 0.88;
+  background: color-mix(in srgb, var(--accent) 86%, var(--text));
 }
 .btn-primary:disabled {
   opacity: 0.5;
@@ -156,10 +174,23 @@ body,
   background: var(--surface);
   color: var(--text);
   font-weight: 500;
-  transition: background 0.12s;
+  transition: background var(--vb-quick);
 }
 .btn-secondary:hover {
   background: var(--hover);
+}
+
+.btn-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+  font-weight: 500;
+  border-radius: 6px;
+}
+.btn-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .chip {
@@ -168,7 +199,7 @@ body,
   font-size: 12px;
   font-weight: 500;
   border: 1px solid var(--border);
-  transition: background 0.12s, border-color 0.12s;
+  transition: background var(--vb-quick), border-color var(--vb-quick);
 }
 .chip:hover {
   background: var(--hover);
@@ -190,7 +221,7 @@ body,
   height: 20px;
   border-radius: 6px;
   border: 1px solid rgba(0, 0, 0, 0.12);
-  transition: transform 0.1s;
+  transition: transform var(--vb-quick);
 }
 .swatch:hover {
   transform: scale(1.1);
@@ -198,6 +229,17 @@ body,
 .swatch[data-active='true'] {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+/* ten colours per row fit the 248px panel */
+.swatch-row {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+}
+.swatch-row .swatch {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
 }
 .swatch-transparent {
   background-color: #fff;
@@ -220,6 +262,9 @@ body,
 .menu-item:hover {
   background: var(--hover);
 }
+.menu-item.danger {
+  color: var(--brick);
+}
 .kbd {
   font-family: var(--font-mono);
   font-size: 11px;
@@ -238,7 +283,7 @@ body,
 }
 
 .widget-btn {
-  transition: opacity 0.15s;
+  transition: opacity var(--vb-quick);
 }
 .widget-btn:hover {
   opacity: 0.85;
@@ -246,6 +291,29 @@ body,
 
 input[type='range'] {
   accent-color: var(--accent);
+}
+
+.toast {
+  background: var(--toast);
+  color: var(--on-toast);
+  border: 1px solid transparent;
+  box-shadow: var(--shadow-lg);
+}
+.dark .toast {
+  border-color: var(--border-strong);
+}
+.toast.error {
+  background: #a2453b;
+  color: #fff;
+}
+
+/* the empty-board hint and other quiet overlays */
+.hint-kbd {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--border-strong);
 }
 
 @keyframes pop {
@@ -259,10 +327,36 @@ input[type='range'] {
   }
 }
 .pop {
-  animation: pop 0.14s ease-out;
+  animation: pop var(--vb-settle);
 }
+
+/* selection handles fade in; selection never bounces */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.fade-in {
+  animation: fade-in var(--vb-settle);
+}
+
+/* a new note arriving: the one overshoot */
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+}
+.land {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: land var(--vb-land);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .pop {
+  .pop,
+  .fade-in,
+  .land {
     animation: none;
   }
 }

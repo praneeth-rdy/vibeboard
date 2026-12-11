@@ -1,0 +1,28 @@
+:root {                         /* light, from src/index.css */
+  --bg: #f4f4f2;  --surface: #ffffff;  --text: #1c1f26;  --muted: #696d75;
+  --border: #e2e2de;  --border-strong: #cfcfca;  --hover: #efefec;
+  --accent: #2e4a9e;  --accent-soft: rgba(46,74,158,.09);  --on-accent: #ffffff;
+  --primary: #1f2329;  --on-primary: #ffffff;
+  --grid: rgba(28,31,38,.14);  --logo-edge: transparent;
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-hand: Caveat, cursive;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  /* brand mark */
+  --vb-tile: #1F2329;  --vb-wave: #F4F4F2;  --vb-dot: #8EA2E4;
+  /* motion (new in brand book 1.1) */
+  --vb-quick: 120ms ease-out;
+  --vb-settle: 180ms cubic-bezier(.2,.8,.2,1);
+  --vb-land: 300ms cubic-bezier(.34,1.56,.64,1);
+  --vb-wave-draw: 500ms cubic-bezier(.65,0,.35,1);
+}
+.dark {
+  --bg: #141518;  --surface: #1c1e22;  --text: #e9eaec;  --muted: #979ba3;
+  --border: #2a2d33;  --border-strong: #3a3d44;  --hover: #24272c;
+  --accent: #8ea2e4;  --accent-soft: rgba(142,162,228,.12);  --on-accent: #10131a;
+  --primary: #e9eaec;  --on-primary: #141518;
+  --grid: rgba(255,255,255,.11);  --logo-edge: #3a3d44;
+}
+/* content palettes, from src/model/factory.ts */
+STICKY = #F7E9A8 #ECEAE4 #DDE8F5 #DCEBDF #F3E0CF #E6E1F0
+STROKE = #1e1e24 #2E4A9E #4F6D8A #3B7A6E #8A6D1F #A2453B #5C4B8A #7A7D85
+FILL   = #ffffff #ECE9F3 #F2EBE3 #E9EDF7 #E4EFEC #F5EFDC #F4E4E1 #ECECEA

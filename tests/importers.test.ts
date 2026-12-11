@@ -266,7 +266,7 @@ mindmap
     const conns = byType(els, 'connector') as ConnectorEl[]
     expect(conns).toHaveLength(2)
     expect(conns[1]).toMatchObject({ text: 'yes', start: { id: shapes[1].id }, end: { id: shapes[2].id } })
-    await expect(fromMermaid('flowchart TD\n A -->')).rejects.toThrow(/Couldn't parse the Mermaid diagram/)
+    await expect(fromMermaid('flowchart TD\n A -->')).rejects.toThrow(/Mermaid reported/)
   }, 15000)
 
   it('rejects an empty mindmap', () => {
@@ -307,7 +307,7 @@ describe('importText / importFile', () => {
     expect(dr).toMatchObject({ kind: 'elements', source: 'drawio' })
     const md = await importFile(new File(['# Title\n\n```mermaid\nmindmap\n  r\n    c\n```\n'], 'notes.md'))
     expect(md.elements).toHaveLength(2)
-    await expect(importFile(new File(['abc'], 'x.pdf'))).rejects.toThrow(/Can't import/)
+    await expect(importFile(new File(['abc'], 'x.pdf'))).rejects.toThrow(/can't be imported/)
     await expect(importFile(new File(['{"a":1}'], 'x.json'))).rejects.toThrow(/isn't a vibeboard/)
   })
 

@@ -26,6 +26,8 @@ import { useBoard } from '../model/store'
 import { setDark, useUi, zoomAt, zoomBy } from '../canvas/ui'
 import { zoomToFit } from '../model/commands'
 import { Logo, Wordmark } from '../brand'
+import { SavingMark } from '../brand/motion'
+import { useSaveStatus } from '../persistence/autosave'
 import { Popover, Tip } from './Popover'
 import { navigate } from '../app/App'
 import { createBoard } from '../persistence/db'
@@ -40,9 +42,9 @@ export function TopBar() {
   const dark = useUi((s) => s.dark)
   const set = useUi((s) => s.set)
 
-  const item = (icon: React.ReactNode, label: string, onClick: () => void, kbd?: string) => (
-    <button className="menu-item" onClick={onClick}>
-      <span className="text-[var(--muted)]">{icon}</span>
+  const item = (icon: React.ReactNode, label: string, onClick: () => void, kbd?: string, danger?: boolean) => (
+    <button className={`menu-item ${danger ? 'danger' : ''}`} onClick={onClick}>
+      <span className={danger ? '' : 'text-[var(--muted)]'}>{icon}</span>
       {label}
       {kbd && <span className="kbd">{kbd}</span>}
     </button>
@@ -86,7 +88,7 @@ export function TopBar() {
                     d.elements = {}
                     d.order = []
                   })
-                }))}
+                }), undefined, true)}
               </div>
             )
           }}
@@ -103,6 +105,7 @@ export function TopBar() {
           onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
           aria-label="Board name"
         />
+        <SaveState />
       </div>
       <div data-ui className="absolute top-3 right-3 z-30 flex items-center gap-2">
         <button className="btn-secondary shadow-[var(--shadow)]" onClick={() => set({ panel: 'import' })} title="Import (⌘O)">
@@ -113,6 +116,19 @@ export function TopBar() {
         </button>
       </div>
     </>
+  )
+}
+
+/** "Saving to saved" next to the board name, in the brand's words: saved in this browser, never "synced". */
+function SaveState() {
+  const status = useSaveStatus((s) => s.status)
+  if (status === 'idle') return null
+  const saving = status === 'saving'
+  return (
+    <span className="ml-1 flex items-center gap-1.5 text-[12px] text-[var(--muted)]" role="status" title={saving ? 'Saving' : 'Saved in this browser'}>
+      <SavingMark saving={saving} size={14} />
+      <span className="hidden xl:inline">{saving ? 'Saving' : 'Saved in this browser'}</span>
+    </span>
   )
 }
 
@@ -129,7 +145,7 @@ export function ZoomControls() {
         <button className="tool-btn h-8 w-8" onClick={() => zoomBy(1 / 1.2)} aria-label="Zoom out" title="Zoom out (⌘-)">
           <ZoomOut size={16} />
         </button>
-        <button className="min-w-14 rounded-md px-1 text-xs font-medium tabular-nums hover:bg-[var(--hover)]" onClick={() => zoomAt({ x: size.w / 2, y: size.h / 2 }, 1)} title="Reset to 100% (⌘0)">
+        <button className="min-w-14 rounded-md px-1 font-mono text-xs tabular-nums hover:bg-[var(--hover)]" onClick={() => zoomAt({ x: size.w / 2, y: size.h / 2 }, 1)} title="Reset to 100% (⌘0)">
           {Math.round(zoom * 100)}%
         </button>
         <button className="tool-btn h-8 w-8" onClick={() => zoomBy(1.2)} aria-label="Zoom in" title="Zoom in (⌘+)">

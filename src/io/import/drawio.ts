@@ -76,7 +76,7 @@ async function inflate(b64: string): Promise<string> {
 
 const parseXml = (xml: string) => {
   const dom = new DOMParser().parseFromString(xml, 'application/xml')
-  if (dom.querySelector('parsererror')) throw new Error("This draw.io file couldn't be read (invalid XML).")
+  if (dom.querySelector('parsererror')) throw new Error("It isn't valid XML.")
   return dom
 }
 
@@ -84,18 +84,18 @@ async function graphModel(xml: string): Promise<Element> {
   const dom = parseXml(xml)
   const root = dom.documentElement
   if (root.tagName === 'mxGraphModel') return root
-  if (root.tagName !== 'mxfile') throw new Error('Not a draw.io file')
+  if (root.tagName !== 'mxfile') throw new Error("It isn't a draw.io file.")
   const diagram = root.getElementsByTagName('diagram')[0]
-  if (!diagram) throw new Error('The draw.io file has no diagram')
+  if (!diagram) throw new Error('It has no diagram.')
   const inline = diagram.getElementsByTagName('mxGraphModel')[0]
   if (inline) return inline
   const text = (diagram.textContent ?? '').trim()
-  if (!text) throw new Error('The draw.io diagram is empty')
+  if (!text) throw new Error('The diagram is empty.')
   let decoded: string
   try {
     decoded = decodeURIComponent(await inflate(text))
   } catch {
-    throw new Error("This draw.io file's compressed diagram couldn't be decoded.")
+    throw new Error('It may be from a newer draw.io. Try exporting it as uncompressed XML.')
   }
   return parseXml(decoded).documentElement
 }
@@ -312,6 +312,6 @@ export async function fromDrawio(xml: string): Promise<El[]> {
     out.push(conn)
   }
 
-  if (!out.length) throw new Error('The draw.io diagram has nothing to import')
+  if (!out.length) throw new Error('The diagram has nothing to import.')
   return [...out.filter((o) => o.type === 'frame'), ...out.filter((o) => o.type !== 'frame')]
 }

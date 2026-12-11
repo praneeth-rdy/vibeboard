@@ -13,6 +13,7 @@ import { importIntoBoard } from './importing'
 import { zoomToFit } from '../model/commands'
 import { navigate } from './App'
 import { BRAND_NAME } from '../brand'
+import { BoardLoading } from '../brand/motion'
 
 export function BoardPage({ id }: { id: string }) {
   const [state, setState] = useState<'loading' | 'ready' | 'missing'>('loading')
@@ -61,7 +62,7 @@ export function BoardPage({ id }: { id: string }) {
         </button>
       </div>
     )
-  if (state === 'loading') return null
+  if (state === 'loading') return <Loading />
 
   return (
     <div
@@ -82,6 +83,7 @@ export function BoardPage({ id }: { id: string }) {
       }}
     >
       <Canvas />
+      <EmptyHint />
       <TopBar />
       <Toolbar />
       <StylePanel />
@@ -93,6 +95,30 @@ export function BoardPage({ id }: { id: string }) {
           Drop files to import them onto this board
         </div>
       )}
+    </div>
+  )
+}
+
+/** Board loading: the brand's wave tile, shown only if opening takes long enough to notice. */
+function Loading() {
+  const [show, setShow] = useState(false)
+  useEffect(() => {
+    const t = setTimeout(() => setShow(true), 150)
+    return () => clearTimeout(t)
+  }, [])
+  return <div className="flex h-full items-center justify-center">{show && <BoardLoading />}</div>
+}
+
+/** An empty board is an invitation to act. */
+function EmptyHint() {
+  const empty = useBoard((s) => s.order.length === 0)
+  const busy = useBoard((s) => s.tool !== 'select' || s.editing !== null)
+  if (!empty || busy) return null
+  return (
+    <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
+      <p className="text-[14px] text-[var(--muted)]">
+        Double-click anywhere to start. Or press <span className="hint-kbd">?</span> for shortcuts.
+      </p>
     </div>
   )
 }

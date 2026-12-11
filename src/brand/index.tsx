@@ -1,6 +1,9 @@
 import { useId } from 'react'
 
 export const BRAND_NAME = 'vibeboard'
+/** The one brand line: lowercase, with the period. */
+export const BRAND_LINE = 'think out loud, infinitely.'
+/** The descriptor, where a sentence is needed. */
 export const BRAND_TAGLINE = 'An infinite canvas for thinking things through.'
 
 /**

@@ -4,7 +4,7 @@ import { expand, getBounds, unionRects } from '../../model/geometry'
 import { ElementView, MindLinks } from '../../canvas/renderers/ElementView'
 import { evaluateLogic } from '../../canvas/logic'
 
-import caveat400 from '@fontsource/caveat/files/caveat-latin-400-normal.woff2?url'
+import caveat600 from '@fontsource/caveat/files/caveat-latin-600-normal.woff2?url'
 import sans400 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url'
 import sans500 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2?url'
 import sans600 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2?url'
@@ -13,7 +13,7 @@ import mono400 from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-nor
 import mono700 from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-700-normal.woff2?url'
 
 const FONTS: [string, number, string][] = [
-  ['Caveat', 400, caveat400],
+  ['Caveat', 600, caveat600],
   ['IBM Plex Sans', 400, sans400],
   ['IBM Plex Sans', 500, sans500],
   ['IBM Plex Sans', 600, sans600],

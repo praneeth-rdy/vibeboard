@@ -2,14 +2,55 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <meta name="theme-color" content="#1F2329" />
-    <meta name="description" content="vibeboard: an infinite, local-first whiteboard for brainstorms, flowcharts, schemas, mind maps, todos and habit trackers." />
-    <title>vibeboard</title>
+    <title>vibeboard · think out loud, infinitely.</title>
+    <meta name="description" content="vibeboard is an infinite, local-first whiteboard for brainstorms, flowcharts, schemas, mind maps and habit trackers. No account, no backend." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="vibeboard" />
+    <meta property="og:title" content="vibeboard · think out loud, infinitely." />
+    <meta property="og:description" content="An infinite, local-first whiteboard. No account, no backend. Works offline." />
+    <meta property="og:image" content="%SITE_URL%og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="vibeboard: think out loud, infinitely." />
+    <meta property="og:url" content="%SITE_URL%" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      // apply the saved theme before first paint so dark mode doesn't flash
+      try {
+        var t = localStorage.getItem('vibeboard:theme')
+        if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark')
+      } catch (e) {}
+    </script>
+    <style>
+      html { background: #f4f4f2; }
+      html.dark { background: #141518; }
+      #splash { position: fixed; inset: 0; display: grid; place-items: center; }
+      #splash svg { width: 120px; height: 90px; }
+      .b2w { stroke-dasharray: 1 1; animation: b2 2.4s cubic-bezier(.65, 0, .35, 1) infinite; }
+      .b2d { transform-box: fill-box; transform-origin: center; animation: b2d 2.4s cubic-bezier(.34, 1.56, .64, 1) infinite; }
+      @keyframes b2 { 0% { stroke-dashoffset: 1 } 35%, 70% { stroke-dashoffset: 0 } 100% { stroke-dashoffset: -1 } }
+      @keyframes b2d { 0%, 25% { transform: translateY(-12px) scale(.4); opacity: 0 } 40%, 70% { transform: none; opacity: 1 } 85%, 100% { transform: scale(.4); opacity: 0 } }
+      html.dark #splash .tile { stroke: #3a3d44; stroke-width: 3; }
+      @media (prefers-reduced-motion: reduce) { #splash * { animation: none !important; stroke-dasharray: none; } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- logo loop (brand/animation/vibeboard-logo-loop.svg), shown until the app mounts -->
+      <div id="splash">
+        <svg viewBox="0 0 160 120" role="img" aria-label="Loading vibeboard">
+          <defs><clipPath id="b2c"><rect x="48" y="28" width="64" height="64" rx="15" /></clipPath></defs>
+          <rect class="tile" x="48" y="28" width="64" height="64" rx="15" fill="#1F2329" />
+          <g clip-path="url(#b2c)"><path class="b2w" pathLength="1" transform="translate(48 28)" d="M-2 36 C10 36 12 21 24 21 C36 21 38 43 50 43 C58 43 62 33 66 33" fill="none" stroke="#F4F4F2" stroke-width="5.5" stroke-linecap="round" /></g>
+          <circle class="b2d" cx="72" cy="49" r="5" fill="#8EA2E4" stroke="#1F2329" stroke-width="2.5" />
+        </svg>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

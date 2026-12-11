@@ -6,6 +6,14 @@ import { copyFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import type { Plugin } from 'vite'
 
+const BASE = process.env.BASE_PATH ?? '/vibeboard/'
+// Absolute URL of the deployed site, for Open Graph tags (social previews need absolute image URLs).
+const SITE_URL = (process.env.SITE_URL ?? 'https://praneeth-rdy.github.io').replace(/\/$/, '') + BASE
+const siteUrl = (): Plugin => ({
+  name: 'site-url',
+  transformIndexHtml: (html) => html.replaceAll('%SITE_URL%', SITE_URL),
+})
+
 // Google Tag Manager, injected into production builds only so local development isn't tracked.
 // Override with GTM_ID=GTM-XXXX at build time, or set GTM_ID= (empty) to build without it.
 const GTM_ID = process.env.GTM_ID ?? 'GTM-KTK5L3W4'
@@ -43,24 +51,30 @@ const pagesSpaFallback = (): Plugin => {
 
 // GitHub Pages serves the app from /<repo>/ — CI sets BASE_PATH from the repo name.
 export default defineConfig({
-  base: process.env.BASE_PATH ?? '/vibeboard/',
+  base: BASE,
   plugins: [
     react(),
     tailwindcss(),
+    siteUrl(),
     tagManager(),
     pagesSpaFallback(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg'],
+      includeAssets: ['favicon.svg', 'favicon.ico', 'apple-touch-icon.png'],
       workbox: { navigateFallback: 'index.html', globPatterns: ['**/*.{js,css,html,svg,woff2,png}'], maximumFileSizeToCacheInBytes: 8 * 1024 * 1024 },
       manifest: {
         name: 'vibeboard',
         short_name: 'vibeboard',
-        description: 'Infinite whiteboard for brainstorms, diagrams, schemas & mind maps. Runs fully in your browser.',
+        description: 'An infinite, local-first whiteboard for brainstorms, flowcharts, schemas, mind maps and habit trackers. No account, no backend.',
         theme_color: '#1F2329',
-        background_color: '#141518',
+        background_color: '#F4F4F2',
         display: 'standalone',
-        icons: [{ src: 'favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
+        icons: [
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
+        ],
       },
     }),
   ],

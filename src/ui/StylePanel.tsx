@@ -103,7 +103,7 @@ export function StylePanel() {
     <div data-ui className="panel pop absolute top-16 right-3 z-20 flex max-h-[calc(100%-18.5rem)] w-[248px] flex-col gap-3.5 overflow-y-auto rounded-xl p-3">
       {!onlySticky && (
         <Section title="Stroke">
-          <div className="flex flex-wrap gap-1.5">
+          <div className="swatch-row">
             {STROKE_COLORS.map((c) => (
               <button key={c} className="swatch" data-active={style.stroke === c} style={{ background: c }} onClick={() => applyStyle({ stroke: c })} aria-label={`Stroke ${c}`} />
             ))}
@@ -116,7 +116,7 @@ export function StylePanel() {
       )}
       {(hasFill || onlySticky) && (
         <Section title={onlySticky ? 'Note colour' : 'Fill'}>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="swatch-row">
             {(onlySticky ? STICKY_COLORS : FILL_COLORS).map((c) => (
               <button key={c} className={`swatch ${c === 'transparent' ? 'swatch-transparent' : ''}`} data-active={style.fill === c} style={c === 'transparent' ? undefined : { background: c }} onClick={() => applyStyle({ fill: c })} aria-label={`Fill ${c}`} />
             ))}

@@ -89,7 +89,7 @@ export function parseMindmap(def: string): MindNodeEl[] {
     nodes.push(child)
     stack.push({ indent, node: child })
   }
-  if (!root) throw new Error('The mindmap is empty')
+  if (!root) throw new Error('The mind map is empty.')
 
   const heights = new Map<string, number>()
   const subtreeH = (n: MindNodeEl): number => {
@@ -122,7 +122,7 @@ export function parseMindmap(def: string): MindNodeEl[] {
 
 export async function fromMermaid(def: string): Promise<El[]> {
   const lines = meaningfulLines(def)
-  if (!lines.length) throw new Error('The Mermaid definition is empty')
+  if (!lines.length) throw new Error('The Mermaid text is empty.')
   if (/^mindmap\b/.test(lines[0].trim())) return parseMindmap(def)
   const { parseMermaidToExcalidraw } = await import('@excalidraw/mermaid-to-excalidraw')
   let res: { elements: unknown[]; files?: unknown }
@@ -130,7 +130,7 @@ export async function fromMermaid(def: string): Promise<El[]> {
     res = (await parseMermaidToExcalidraw(def, { themeVariables: { fontSize: '18px' } })) as { elements: unknown[]; files?: unknown }
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err)
-    throw new Error(`Couldn't parse the Mermaid diagram: ${msg.split('\n').slice(0, 3).join(' ').slice(0, 300)}`)
+    throw new Error(`Mermaid reported: ${msg.split('\n').slice(0, 3).join(' ').slice(0, 300)}`)
   }
   const els = fromExcalidraw(res.elements, (res.files ?? undefined) as Record<string, { dataURL: string; mimeType?: string }> | undefined)
   if (!els.length) throw new Error('The Mermaid diagram produced nothing to import')

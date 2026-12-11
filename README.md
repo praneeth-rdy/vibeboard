@@ -46,6 +46,10 @@ URLs are plain paths (`/<repo>/b/<board-id>`), with no `#`. Pages has no rewrite
 
 `*.vibeboard.json` holds `{ type: "vibeboard", version: 1, name, settings, elements: [...] }`, with elements in back-to-front order. The XML export maps the same document losslessly: `t="n"` marks numbers, `t="b"` booleans, `t="a"` arrays of `<i>`, and `t="o"` objects. See `src/model/types.ts` for the element schema.
 
+## Brand
+
+`brand/` holds the brand book (`vibeboard-brand-book.pdf`), a plain-text brief, the logo in SVG and PNG, favicons, social cards, animated loaders, brand icons and CSS tokens. The app's own values live in `src/brand`, `src/index.css` and `src/model/factory.ts`; the favicons and social card in `public/` are copies from `brand/`.
+
 ## License
 
 vibeboard is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). You may use, modify and share it for any noncommercial purpose, including personal projects, research, education, and charitable or government organisations. Commercial use is not permitted. If you want to use it commercially, contact the author about a separate licence.
