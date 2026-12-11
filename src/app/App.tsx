@@ -6,7 +6,7 @@ import { ActivityPill } from '../ui/Activity'
 
 type Route = { name: 'home' } | { name: 'board'; id: string }
 
-// Clean URLs under the deploy base (e.g. /vibeboard/b/:id). GitHub Pages serves 404.html
+// Clean URLs under the deploy base (e.g. /b/:id). GitHub Pages serves 404.html
 // (a copy of index.html) for unknown paths, so a refresh on a deep link boots the app here.
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '')
 

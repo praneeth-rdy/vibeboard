@@ -6,9 +6,9 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import type { Plugin } from 'vite'
 
-const BASE = process.env.BASE_PATH ?? '/vibeboard/'
+const BASE = process.env.BASE_PATH ?? '/'
 // Absolute URL of the deployed site, for Open Graph tags (social previews need absolute image URLs).
-const SITE_URL = (process.env.SITE_URL ?? 'https://praneeth-rdy.com').replace(/\/$/, '') + BASE
+const SITE_URL = (process.env.SITE_URL ?? 'https://vibeboard.praneeth-rdy.com').replace(/\/$/, '') + BASE
 const siteUrl = (): Plugin => ({
   name: 'site-url',
   transformIndexHtml: (html) => html.replaceAll('%SITE_URL%', SITE_URL),
@@ -34,7 +34,7 @@ const tagManager = (): Plugin => ({
 })
 
 // GitHub Pages has no rewrites: it serves 404.html for unknown paths, so ship the app shell
-// as 404.html too and deep links like /vibeboard/b/:id survive a refresh. Boards live in the
+// as 404.html too and deep links like /b/:id survive a refresh. Boards live in the
 // visitor's browser, so 404.html is kept out of search results. Also writes sitemap.xml.
 const pagesSpaFallback = (): Plugin => {
   let outDir = 'dist'
@@ -60,7 +60,7 @@ const pagesSpaFallback = (): Plugin => {
   }
 }
 
-// GitHub Pages serves the app from /<repo>/ — CI sets BASE_PATH from the repo name.
+// Served from the root of vibeboard.praneeth-rdy.com (public/CNAME). Set BASE_PATH to host it under a path.
 export default defineConfig({
   base: BASE,
   plugins: [
