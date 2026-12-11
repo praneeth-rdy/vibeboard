@@ -13,7 +13,7 @@ import { importIntoBoard } from './importing'
 import { zoomToFit } from '../model/commands'
 import { navigate } from './App'
 import { BRAND_NAME } from '../brand'
-import { BoardLoading } from '../brand/motion'
+import { BoardLoading, Delayed } from '../brand/motion'
 
 export function BoardPage({ id }: { id: string }) {
   const [state, setState] = useState<'loading' | 'ready' | 'missing'>('loading')
@@ -101,12 +101,13 @@ export function BoardPage({ id }: { id: string }) {
 
 /** Board loading: the brand's wave tile, shown only if opening takes long enough to notice. */
 function Loading() {
-  const [show, setShow] = useState(false)
-  useEffect(() => {
-    const t = setTimeout(() => setShow(true), 150)
-    return () => clearTimeout(t)
-  }, [])
-  return <div className="flex h-full items-center justify-center">{show && <BoardLoading />}</div>
+  return (
+    <div className="flex h-full items-center justify-center">
+      <Delayed>
+        <BoardLoading />
+      </Delayed>
+    </div>
+  )
 }
 
 /** An empty board is an invitation to act. */

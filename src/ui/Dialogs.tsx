@@ -12,7 +12,7 @@ import { placeElements, zoomToFit, zoomToSelection, selectAll, duplicateSelectio
 import { TOOL_KEYS } from '../app/shortcuts'
 import { navigate } from '../app/App'
 import { createBoard } from '../persistence/db'
-import { InlineBusy, ProgressBar } from '../brand/motion'
+import { DotRide, InlineBusy, ProgressBar } from '../brand/motion'
 
 export function Modal({ title, children, onClose, wide, progress }: { title: string; children: ReactNode; onClose: () => void; wide?: boolean; progress?: boolean }) {
   return (
@@ -44,6 +44,7 @@ type Fmt = 'png' | 'svg' | 'pdf' | 'json' | 'xml'
 function ExportDialog() {
   const selection = useBoard((s) => s.selection)
   const hasFrames = useBoard((s) => s.order.some((id) => s.elements[id]?.type === 'frame'))
+  const hasContent = useBoard((s) => s.order.length > 0)
   const [fmt, setFmt] = useState<Fmt>('png')
   const [onlySel, setOnlySel] = useState(selection.length > 0)
   const [bg, setBg] = useState(true)
@@ -118,7 +119,13 @@ function ExportDialog() {
   return (
     <Modal title="Export" onClose={close} progress={busy && fmt === 'pdf'}>
       <div className="mb-4 flex h-40 items-center justify-center overflow-hidden rounded-lg border border-[var(--border)] bg-[repeating-conic-gradient(#8881_0_25%,transparent_0_50%)] bg-[length:16px_16px]">
-        {preview ? <img src={preview} alt="Export preview" className="max-h-full max-w-full object-contain" /> : <span className="text-sm text-[var(--muted)]">Nothing to export yet</span>}
+        {preview ? (
+          <img src={preview} alt="Export preview" className="max-h-full max-w-full object-contain" />
+        ) : hasContent ? (
+          <DotRide label="Rendering preview" />
+        ) : (
+          <span className="text-sm text-[var(--muted)]">Nothing to export yet</span>
+        )}
       </div>
       <div className="mb-4 grid grid-cols-5 gap-1.5">
         {FORMATS.map(([f, l, d]) => (

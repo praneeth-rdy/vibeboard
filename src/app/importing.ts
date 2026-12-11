@@ -3,6 +3,7 @@ import { getState } from '../model/store'
 import { placeElements, zoomToSelection } from '../model/commands'
 import { importFile, importText, type ImportResult } from '../io/import'
 import { toast } from '../ui/Toast'
+import { withActivity } from '../ui/Activity'
 
 function addToBoard(res: ImportResult, at?: Pt, source = 'That file') {
   const els: El[] = res.elements
@@ -21,7 +22,7 @@ function addToBoard(res: ImportResult, at?: Pt, source = 'That file') {
 /** Import a file's contents into the open board. */
 export async function importIntoBoard(file: File, at?: Pt) {
   try {
-    return addToBoard(await importFile(file), at, `"${file.name}"`)
+    return addToBoard(await withActivity(`Importing ${file.name}`, () => importFile(file)), at, `"${file.name}"`)
   } catch (e) {
     toast(`Couldn't read "${file.name}". ${(e as Error).message}`, 'error')
     return false

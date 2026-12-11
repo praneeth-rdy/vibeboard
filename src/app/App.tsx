@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Dashboard } from '../ui/Dashboard'
 import { BoardPage } from './BoardPage'
 import { Toaster } from '../ui/Toast'
+import { ActivityPill } from '../ui/Activity'
 
 type Route = { name: 'home' } | { name: 'board'; id: string }
 
@@ -42,6 +43,7 @@ export function App() {
   return (
     <>
       {route.name === 'board' ? <BoardPage key={route.id} id={route.id} /> : <Dashboard />}
+      <ActivityPill />
       <Toaster />
     </>
   )

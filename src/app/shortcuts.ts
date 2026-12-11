@@ -20,6 +20,7 @@ import { getBounds, unionRects } from '../model/geometry'
 import { createText } from '../model/factory'
 import type { El } from '../model/types'
 import { importIntoBoard, importTextIntoBoard } from './importing'
+import { withActivity } from '../ui/Activity'
 import { normalizeElements } from '../io/format'
 
 export const TOOL_KEYS: Record<string, Tool> = {
@@ -206,7 +207,7 @@ export function useBoardShortcuts() {
       } catch {
         /* not our JSON */
       }
-      if (await importTextIntoBoard(text, useUi.getState().cursorWorld)) return
+      if (await withActivity('Importing pasted text', () => importTextIntoBoard(text, useUi.getState().cursorWorld))) return
       const st = getState()
       const p = useUi.getState().cursorWorld
       const t = createText(p.x, p.y, text.slice(0, 20000), { ...st.style })

@@ -21,3 +21,22 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 )
+
+/*
+ * Landing splash (index.html): the logo build plays on every page load. Keep it until the animation
+ * has finished (about 1.2s from when the splash appeared) and the app has painted, then fade it out.
+ * With reduced motion it shows the final frame and leaves as soon as the app is ready.
+ */
+const SPLASH_MIN_MS = 1300
+function hideSplash() {
+  const splash = document.getElementById('splash')
+  if (!splash) return
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const start = (window as unknown as { __splashStart?: number }).__splashStart ?? 0
+  const wait = reduced ? 0 : Math.max(0, SPLASH_MIN_MS - (performance.now() - start))
+  setTimeout(() => {
+    splash.classList.add('out')
+    setTimeout(() => splash.remove(), 250)
+  }, wait)
+}
+requestAnimationFrame(() => requestAnimationFrame(hideSplash))

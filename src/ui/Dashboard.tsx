@@ -21,6 +21,8 @@ import { TEMPLATE_ICONS } from '../templates/icons'
 import { Popover } from './Popover'
 import { toast } from './Toast'
 import { importFile } from '../io/import'
+import { withActivity } from './Activity'
+import { BoardLoading, Delayed } from '../brand/motion'
 import { IMPORT_ACCEPT } from './Dialogs'
 import { download, safeName } from '../io/export/render'
 import { toDoc } from '../io/format'
@@ -61,7 +63,7 @@ export function Dashboard() {
     const f = files?.[0]
     if (!f) return
     try {
-      const res = await importFile(f)
+      const res = await withActivity(`Importing ${f.name}`, () => importFile(f))
       if (!res.elements.length) return toast(`"${f.name}" has nothing to import.`, 'error')
       const name = res.kind === 'doc' ? res.name : f.name.replace(/\.[^.]+$/, '')
       const id = await createBoard(name, scene(res.elements))
@@ -141,6 +143,13 @@ export function Dashboard() {
               </label>
             )}
           </div>
+          {!boards && (
+            <div className="flex justify-center py-12">
+              <Delayed>
+                <BoardLoading size={72} label="Loading boards" />
+              </Delayed>
+            </div>
+          )}
           {boards && !boards.length && (
             <div className="rounded-lg border border-dashed border-[var(--border-strong)] p-10 text-center text-[var(--muted)]">
               No boards yet. Create one with <span className="font-medium text-[var(--text)]">New board</span>, start from a template, or import a file.
