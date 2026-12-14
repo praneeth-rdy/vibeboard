@@ -2,7 +2,7 @@
 
 **Live:** https://vibeboard.praneeth-rdy.com
 
-**think out loud, infinitely.** vibeboard is an infinite, local-first whiteboard for brainstorms, flowcharts, database schemas, mind maps, logic circuits, sticky notes, to-dos and habit trackers. It runs entirely in your browser: no account and no backend. Boards are saved in IndexedDB.
+**think out loud, infinitely.** vibeboard is an infinite, local-first whiteboard for brainstorms, flowcharts, database schemas, mind maps, logic circuits, sticky notes, to-dos and habit trackers. It runs entirely in your browser and needs no account: boards are saved in IndexedDB and it works offline.
 
 ## Features
 
@@ -20,15 +20,17 @@
 - **Export.** PNG at 1–4×, SVG with fonts embedded, PDF (whole board or one page per frame), and JSON or XML that can be imported again.
 - **Import.** vibeboard JSON and XML, Excalidraw (`.excalidraw` files and clipboard), draw.io / diagrams.net (`.drawio` and `.xml`, compressed or not), Mermaid, SVG and images. Use the file picker, drag and drop, or paste.
 - Editing: undo/redo, copy/paste, duplicate, group, lock, z-order, align/distribute.
+- **Optional sync.** Sign in with a praneeth-rdy account to sync boards across devices. Signed out, nothing leaves the browser and no sync code is loaded. See CLAUDE.md, "Sync", for the design.
 - Command palette (⌘K), keyboard shortcuts (`?`), light and dark themes. Works offline after the first load (PWA).
 
 ## Stack
 
-Vite, React 19, TypeScript, Zustand + Immer, Dexie (IndexedDB), rough.js, perfect-freehand, `@excalidraw/mermaid-to-excalidraw`, jsPDF, Tailwind CSS v4, lucide-react and zod. The whole scene is rendered as SVG, so exports use the same renderer as the editor.
+Vite, React 19, TypeScript, Zustand + Immer, Dexie (IndexedDB), Supabase (optional sync, lazy-loaded), rough.js, perfect-freehand, `@excalidraw/mermaid-to-excalidraw`, jsPDF, Tailwind CSS v4, lucide-react and zod. The whole scene is rendered as SVG, so exports use the same renderer as the editor.
 
 ## Develop
 
 ```bash
+cp .env.example .env.local   # optional: Supabase URL and publishable key for sync
 npm install
 npm run dev        # http://localhost:5173/
 npm test           # vitest
@@ -40,7 +42,8 @@ npm run build      # outputs dist/
 `.github/workflows/build-export.yaml` runs on every push to `main`: it tests, builds, and publishes `dist/` to the **`build`** branch using [static-build-export-action](https://github.com/praneeth-rdy/static-build-export-action).
 
 1. In **Settings → Pages**, choose **Deploy from a branch**, branch `build`, folder `/ (root)`.
-2. Pushes made with the default `GITHUB_TOKEN` do not trigger a Pages build. To have Pages redeploy on every export, add a `TOKEN` repository secret: a fine-grained PAT with *Contents: read & write* on this repo. The workflow uses it when it is present.
+2. Optional sync: add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` repository secrets. Without them the build works and sync is hidden.
+3. Pushes made with the default `GITHUB_TOKEN` do not trigger a Pages build. To have Pages redeploy on every export, add a `TOKEN` repository secret: a fine-grained PAT with *Contents: read & write* on this repo. The workflow uses it when it is present.
 
 The app is served at the root of https://vibeboard.praneeth-rdy.com: `public/CNAME` sets the domain and `public/robots.txt` points crawlers at the sitemap. Old `praneeth-rdy.com/vibeboard/` links redirect there. URLs are plain paths (`/b/<board-id>`), with no `#`. Pages has no rewrite rules, so the build also ships the app shell as `404.html`. A refresh or a shared deep link then loads the app, which reads the path. Old `#/b/<id>` links are redirected.
 
