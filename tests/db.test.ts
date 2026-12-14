@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import Dexie from 'dexie'
-import { afterEach, describe, expect, it } from 'vitest'
-import { VibeDB, db, createBoard, deleteBoard, docTimes, renameBoard, saveBoard, saveThumbnail, saveViewport } from '../src/persistence/db'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { VibeDB, db, nextStamp, createBoard, deleteBoard, docTimes, renameBoard, saveBoard, saveThumbnail, saveViewport } from '../src/persistence/db'
 import { onLocalChange } from '../src/persistence/changes'
 
 describe('Dexie upgrade to v2', () => {
@@ -123,5 +123,50 @@ describe('sync catch-up', () => {
         { type: 'delete', id: c, deletedAt },
       ]),
     )
+  })
+})
+
+describe('edit stamps always move forward', () => {
+  afterEach(async () => {
+    vi.useRealTimers()
+    await Promise.all([db.boards.clear(), db.docs.clear(), db.tombstones.clear()])
+  })
+
+  it('nextStamp is strictly greater than every previous stamp', () => {
+    vi.useFakeTimers({ now: 1000, toFake: ['Date'] })
+    expect(nextStamp()).toBe(1000)
+    expect(nextStamp(999)).toBe(1000)
+    expect(nextStamp(1000)).toBe(1001)
+    expect(nextStamp(5000, undefined, 1200)).toBe(5001)
+  })
+
+  it('a rename, edit and delete in the same millisecond as the last edit still get newer stamps', async () => {
+    vi.useFakeTimers({ now: 1_000_000, toFake: ['Date'] })
+    const id = await createBoard('One')
+    const created = (await db.boards.get(id))!.updatedAt
+    expect(created).toBe(1_000_000)
+
+    await renameBoard(id, 'Two')
+    const renamed = (await db.boards.get(id))!.updatedAt
+    expect(renamed).toBeGreaterThan(created)
+
+    const doc = (await db.docs.get(id))!
+    await saveBoard({ id, name: 'Two' }, { ...doc, order: [] })
+    const edited = (await db.boards.get(id))!.updatedAt
+    const docStamp = (await db.docs.get(id))!.updatedAt!
+    expect(edited).toBeGreaterThan(renamed)
+    // The content version (and its file name) differs from the previous one.
+    expect(docStamp).toBeGreaterThan(doc.updatedAt!)
+
+    await deleteBoard(id)
+    expect((await db.tombstones.get(id))!.deletedAt).toBeGreaterThan(edited)
+  })
+
+  it('edits after a synced stamp from a clock that runs ahead still count as newer', async () => {
+    vi.useFakeTimers({ now: 1_000_000, toFake: ['Date'] })
+    const id = await createBoard('One')
+    await db.boards.update(id, { updatedAt: 9_000_000 })
+    await renameBoard(id, 'Later')
+    expect((await db.boards.get(id))!.updatedAt).toBe(9_000_001)
   })
 })

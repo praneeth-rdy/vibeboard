@@ -95,11 +95,21 @@ export async function loadBoard(id: string) {
   return { meta, doc }
 }
 
+/**
+ * A new edit stamp, strictly greater than the board's previous ones. Sync applies only strictly newer
+ * stamps (and content files are named by stamp), so an edit or delete in the same millisecond as the
+ * last one, or after a synced stamp from a device whose clock runs ahead, must still move forward.
+ */
+export function nextStamp(...prev: (number | undefined)[]): number {
+  return Math.max(Date.now(), ...prev.map((p) => (typeof p === 'number' && Number.isFinite(p) ? p + 1 : -Infinity)))
+}
+
 /** Save an edit to the board's content (elements, order, settings or name). Bumps both timestamps. */
 export async function saveBoard(meta: Pick<BoardMeta, 'id' | 'name'> & { summary?: string }, doc: BoardDoc) {
-  const now = Date.now()
   await db.transaction('rw', db.boards, db.docs, async () => {
     const prev = await db.boards.get(meta.id)
+    const prevDoc = await db.docs.get(meta.id)
+    const now = nextStamp(prev?.updatedAt, prevDoc?.updatedAt)
     await db.boards.put({
       id: meta.id,
       name: meta.name,
@@ -124,15 +134,19 @@ export async function saveThumbnail(id: string, thumbnail: string | undefined) {
 }
 
 export async function renameBoard(id: string, name: string) {
-  await db.boards.update(id, { name, updatedAt: Date.now() })
+  await db.transaction('rw', db.boards, async () => {
+    const prev = await db.boards.get(id)
+    if (prev) await db.boards.update(id, { name, updatedAt: nextStamp(prev.updatedAt) })
+  })
   emitLocalChange(id)
 }
 
 export async function deleteBoard(id: string) {
   await db.transaction('rw', db.boards, db.docs, db.tombstones, async () => {
+    const [prev, prevDoc, prevTomb] = await Promise.all([db.boards.get(id), db.docs.get(id), db.tombstones.get(id)])
     await db.boards.delete(id)
     await db.docs.delete(id)
-    await db.tombstones.put({ id, deletedAt: Date.now() })
+    await db.tombstones.put({ id, deletedAt: nextStamp(prev?.updatedAt, prevDoc?.updatedAt, prevTomb?.deletedAt) })
   })
   emitLocalChange(id)
 }
