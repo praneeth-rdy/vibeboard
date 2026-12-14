@@ -7,7 +7,7 @@ const STATUS: Partial<Record<SyncStatus, string>> = {
   starting: 'Syncing',
   syncing: 'Syncing',
   synced: 'Synced',
-  offline: 'Offline. Changes sync when you are back online.',
+  offline: 'Offline · changes will sync when you’re back online',
   error: 'Not synced yet. Retrying.',
 }
 
