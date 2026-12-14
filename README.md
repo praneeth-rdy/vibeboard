@@ -2,7 +2,7 @@
 
 **Live:** https://vibeboard.praneeth-rdy.com
 
-**think out loud, infinitely.** vibeboard is an infinite, local-first whiteboard for brainstorms, flowcharts, database schemas, mind maps, logic circuits, sticky notes, to-dos and habit trackers. It runs entirely in your browser and needs no account: boards are saved in IndexedDB and it works offline.
+**think out loud, infinitely.** vibeboard is an infinite, local-first whiteboard for brainstorms, flowcharts, database schemas, mind maps, logic circuits, sticky notes, to-dos and habit trackers. No account needed: boards are saved in this browser (IndexedDB) and it works offline. Signing in to sync boards across devices is optional.
 
 ## Features
 

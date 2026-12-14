@@ -76,7 +76,7 @@ export default defineConfig({
       manifest: {
         name: 'vibeboard',
         short_name: 'vibeboard',
-        description: 'An infinite, local-first whiteboard for brainstorms, flowcharts, schemas, mind maps and habit trackers. No account, no backend.',
+        description: 'An infinite, local-first whiteboard for brainstorms, flowcharts, schemas, mind maps and habit trackers. No account needed.',
         theme_color: '#1F2329',
         background_color: '#F4F4F2',
         display: 'standalone',
