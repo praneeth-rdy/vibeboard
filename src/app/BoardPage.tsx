@@ -14,11 +14,13 @@ import { zoomToFit } from '../model/commands'
 import { navigate } from './App'
 import { BRAND_NAME } from '../brand'
 import { BoardLoading, Delayed } from '../brand/motion'
+import { isSignedIn, useSync } from '../sync/state'
 
 export function BoardPage({ id }: { id: string }) {
   const [state, setState] = useState<'loading' | 'ready' | 'missing'>('loading')
   const [dragOver, setDragOver] = useState(false)
   const name = useBoard((s) => s.name)
+  const syncing = useSync((s) => isSignedIn(s.status) && s.status !== 'stopped')
   useBoardShortcuts()
 
   useEffect(() => {
@@ -56,7 +58,11 @@ export function BoardPage({ id }: { id: string }) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-3">
         <div className="text-base font-medium">This board isn't saved in this browser.</div>
-        <p className="max-w-sm text-center text-[var(--muted)]">Boards are stored locally, so a link only opens on the device it was made on. Export the board as JSON to move it.</p>
+        <p className="max-w-sm text-center text-[var(--muted)]">
+          {syncing
+            ? 'If it was made on another device you sync with, it opens here once it has synced. Otherwise it may have been deleted.'
+            : 'Boards are stored locally, so a link only opens on the device it was made on. Export the board as JSON to move it.'}
+        </p>
         <button className="btn-secondary" onClick={() => navigate('/')}>
           All boards
         </button>

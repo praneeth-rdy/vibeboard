@@ -26,6 +26,8 @@ import { BoardLoading, Delayed } from '../brand/motion'
 import { IMPORT_ACCEPT } from './Dialogs'
 import { download, safeName } from '../io/export/render'
 import { toDoc } from '../io/format'
+import { SyncHeaderButton } from './SyncMenu'
+import { isSignedIn, useSync } from '../sync/state'
 
 const scene = (els: El[]) => ({ elements: Object.fromEntries(els.map((e) => [e.id, e])), order: els.map((e) => e.id) })
 
@@ -47,11 +49,17 @@ export function Dashboard() {
   const dark = useUi((s) => s.dark)
   const fileRef = useRef<HTMLInputElement>(null)
 
+  const signedIn = useSync((s) => isSignedIn(s.status))
+  const epochs = useSync((s) => s.epochs)
+
   const refresh = () => listBoards().then(setBoards)
   useEffect(() => {
     document.title = BRAND_NAME
-    refresh()
   }, [])
+  // Reload the list on mount and whenever sync changes a board.
+  useEffect(() => {
+    refresh()
+  }, [epochs])
 
   const fromTemplate = async (id: string) => {
     const t = TEMPLATES.find((x) => x.id === id)!
@@ -87,6 +95,7 @@ export function Dashboard() {
             <span className="ml-2 hidden text-[13px] text-[var(--muted)] sm:inline">{BRAND_LINE}</span>
           </div>
           <div className="flex items-center gap-1.5">
+            <SyncHeaderButton />
             <button className="btn-secondary h-8" onClick={() => fileRef.current?.click()} title="Open a file as a new board">
               <Download size={14} /> Import
             </button>
@@ -102,7 +111,7 @@ export function Dashboard() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.015em]">Boards</h1>
-            <p className="mt-1 text-[var(--muted)]">{BRAND_TAGLINE} Boards are saved in this browser.</p>
+            <p className="mt-1 text-[var(--muted)]">{BRAND_TAGLINE} {signedIn ? 'Boards are saved in this browser and synced to your account.' : 'Boards are saved in this browser.'}</p>
           </div>
           <button className="btn-primary" onClick={() => fromTemplate('blank')}>
             <Plus size={16} /> New board
@@ -204,6 +213,7 @@ function BoardCard({ b, onChange }: { b: BoardMeta; onChange: () => void }) {
             <div className="truncate text-[13px] font-medium">{b.name}</div>
           )}
           <div className="text-[12px] text-[var(--muted)]">Edited {ago(b.updatedAt)}</div>
+          <TooLargeNote id={b.id} />
         </div>
         <Popover
           align="end"
@@ -271,4 +281,11 @@ function BoardCard({ b, onChange }: { b: BoardMeta; onChange: () => void }) {
       </div>
     </div>
   )
+}
+
+/** Quiet per-board note for signed-in people when a board is over the 25 MB sync limit. */
+function TooLargeNote({ id }: { id: string }) {
+  const tooLarge = useSync((s) => isSignedIn(s.status) && !!s.tooLarge[id])
+  if (!tooLarge) return null
+  return <div className="text-[12px] text-[var(--muted)]" title="Boards over 25 MB, usually from large images, stay in this browser only.">Too large to sync</div>
 }

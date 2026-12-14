@@ -3,6 +3,7 @@ import { Dashboard } from '../ui/Dashboard'
 import { BoardPage } from './BoardPage'
 import { Toaster } from '../ui/Toast'
 import { ActivityPill } from '../ui/Activity'
+import { useSync } from '../sync/state'
 
 type Route = { name: 'home' } | { name: 'board'; id: string }
 
@@ -40,9 +41,11 @@ export function App() {
     window.addEventListener('popstate', on)
     return () => window.removeEventListener('popstate', on)
   }, [])
+  // Sync bumps a board's epoch when it changes the board locally; the open board then reloads.
+  const epoch = useSync((s) => (route.name === 'board' ? (s.epochs[route.id] ?? 0) : 0))
   return (
     <>
-      {route.name === 'board' ? <BoardPage key={route.id} id={route.id} /> : <Dashboard />}
+      {route.name === 'board' ? <BoardPage key={`${route.id}:${epoch}`} id={route.id} /> : <Dashboard />}
       <ActivityPill />
       <Toaster />
     </>

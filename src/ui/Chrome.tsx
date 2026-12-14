@@ -32,6 +32,7 @@ import { Popover, Tip } from './Popover'
 import { navigate } from '../app/App'
 import { createBoard } from '../persistence/db'
 import { getBounds, rectsIntersect, unionRects } from '../model/geometry'
+import { SyncMenuItems } from './SyncMenu'
 
 export function TopBar() {
   const name = useBoard((s) => s.name)
@@ -81,6 +82,7 @@ export function TopBar() {
                 {item(dark ? <Sun size={16} /> : <Moon size={16} />, dark ? 'Light mode' : 'Dark mode', () => setDark(!dark))}
                 {item(<Command size={16} />, 'Command palette', run(() => set({ panel: 'palette' })), '⌘K')}
                 {item(<Keyboard size={16} />, 'Keyboard shortcuts', run(() => set({ panel: 'shortcuts' })), '?')}
+                <SyncMenuItems close={close} />
                 <div className="my-1 h-px bg-[var(--border)]" />
                 {item(<Trash size={16} />, 'Clear canvas', run(() => {
                   if (!useBoard.getState().order.length) return
@@ -119,7 +121,7 @@ export function TopBar() {
   )
 }
 
-/** "Saving to saved" next to the board name, in the brand's words: saved in this browser, never "synced". */
+/** "Saving to saved" next to the board name, in the brand's words: saved in this browser. Sync status lives in the menu, for signed-in people only. */
 function SaveState() {
   const status = useSaveStatus((s) => s.status)
   if (status === 'idle') return null

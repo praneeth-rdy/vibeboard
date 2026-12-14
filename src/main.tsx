@@ -6,6 +6,7 @@ import { useUi } from './canvas/ui'
 import { useBoard } from './model/store'
 import { clearMeasureCache } from './model/text'
 import { relayoutAll } from './model/commands'
+import { startSync } from './sync/state'
 
 document.documentElement.classList.toggle('dark', useUi.getState().dark)
 
@@ -15,6 +16,10 @@ document.fonts?.ready.then(() => {
   if (useBoard.getState().boardId) relayoutAll()
   useBoard.setState((s) => ({ fontEpoch: s.fontEpoch + 1 }))
 })
+
+// Optional account sync: only when the auth cookie is present does this load Supabase (a separate chunk).
+// Signed-out visitors make no request.
+startSync()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
