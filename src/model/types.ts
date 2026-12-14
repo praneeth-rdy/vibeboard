@@ -203,6 +203,14 @@ export interface BoardDoc extends Scene {
   id: string
   viewport: Viewport
   settings: BoardSettings
+  /** Last content edit (elements, order, settings), ms since epoch. Viewport moves don't change it. Set by persistence/db. */
+  updatedAt?: number
+}
+
+/** A deleted board, kept so the delete can sync. Local only until a signed-in sync pushes it. */
+export interface BoardTombstone {
+  id: string
+  deletedAt: number
 }
 
 /** Editable sub-fields used by the inline text editor */
