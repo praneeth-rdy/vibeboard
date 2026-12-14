@@ -72,7 +72,14 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'favicon.ico', 'apple-touch-icon.png'],
-      workbox: { navigateFallback: 'index.html', globPatterns: ['**/*.{js,css,html,svg,woff2,png}'], maximumFileSizeToCacheInBytes: 8 * 1024 * 1024 },
+      workbox: {
+        navigateFallback: 'index.html',
+        globPatterns: ['**/*.{js,css,html,svg,woff2,png}'],
+        // The sync engine (Supabase) is loaded only for signed-in people and only online: never precache it,
+        // so signed-out visitors never download it. Offline edits sync once the engine loads back online.
+        globIgnores: ['**/engine-*.js'],
+        maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
+      },
       manifest: {
         name: 'vibeboard',
         short_name: 'vibeboard',

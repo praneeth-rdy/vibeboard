@@ -36,16 +36,44 @@ export const isSignedIn = (s: SyncStatus) => s !== 'hidden' && s !== 'signedOut'
 
 type Engine = typeof import('./engine')
 let engine: Promise<Engine> | null = null
+let retrying = false
 
-/** Start sync if this device is signed in. Without the auth cookie it returns at once: no network. */
+/**
+ * Start sync if this device is signed in. Without the auth cookie it returns at once: no network.
+ * The engine chunk is not precached, so opening the app offline makes the import fail; it is retried
+ * when the browser comes back online, gains focus or becomes visible. On start the engine pushes every
+ * board changed since the last successful sync (it compares against the `synced` table), so edits made
+ * while it wasn't loaded are not lost.
+ */
 export function startSync() {
-  if (!SYNC_CONFIGURED || engine || !hasAuthCookie()) return
-  useSync.setState({ status: 'starting' })
-  engine = import('./engine')
-  engine.then((m) => m.start()).catch(() => {
-    engine = null
-    useSync.setState({ status: 'error' })
-  })
+  if (!SYNC_CONFIGURED) return
+  watchForRetry()
+  if (engine || !hasAuthCookie()) return
+  useSync.setState({ status: navigator.onLine ? 'starting' : 'offline' })
+  const loading = import('./engine')
+  engine = loading
+  loading
+    .then((m) => m.start())
+    .catch(() => {
+      // Never keep a rejected import around: the next online/focus event tries again.
+      if (engine === loading) engine = null
+      useSync.setState({ status: navigator.onLine ? 'error' : 'offline' })
+    })
+}
+
+/** Cheap listeners (a cookie check, no request) that start sync once it can: back online, focus, visible. */
+function watchForRetry() {
+  if (retrying || typeof window === 'undefined') return
+  retrying = true
+  let last = 0
+  const retry = () => {
+    if (engine || !navigator.onLine || !hasAuthCookie() || Date.now() - last < 15_000) return
+    last = Date.now()
+    startSync()
+  }
+  window.addEventListener('online', retry)
+  window.addEventListener('focus', retry)
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && retry())
 }
 
 export async function signOut() {

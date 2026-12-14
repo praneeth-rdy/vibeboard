@@ -85,3 +85,43 @@ describe('board writes', () => {
     expect(seen).toEqual([id, id])
   })
 })
+
+describe('sync catch-up', () => {
+  afterEach(async () => {
+    await Promise.all([db.boards.clear(), db.docs.clear(), db.tombstones.clear(), db.synced.clear()])
+  })
+
+  it('pushes edits made while the engine was not loaded when it starts', async () => {
+    const { pendingPushes } = await import('../src/sync/pending')
+    // Synced earlier: a and b are on the account.
+    const a = await createBoard('A')
+    const b = await createBoard('B')
+    const c = await createBoard('C')
+    for (const id of [a, b, c]) {
+      const m = (await db.boards.get(id))!
+      const d = (await db.docs.get(id))!
+      await db.synced.put({ id, userId: 'u1', metaUpdatedAt: m.updatedAt, docUpdatedAt: d.updatedAt! })
+    }
+    expect((await pendingPushes('u1')).items).toEqual([])
+
+    // Then, with no engine listening (offline start): edit a, rename b, delete c, create d.
+    await new Promise((r) => setTimeout(r, 5))
+    const doc = (await db.docs.get(a))!
+    await saveBoard({ id: a, name: 'A' }, { ...doc, order: [] })
+    await renameBoard(b, 'B2')
+    await deleteBoard(c)
+    const d = await createBoard('D')
+
+    const { items } = await pendingPushes('u1')
+    const deletedAt = (await db.tombstones.get(c))!.deletedAt
+    expect(items).toHaveLength(4)
+    expect(items).toEqual(
+      expect.arrayContaining([
+        { type: 'board', id: a, needFile: true },
+        { type: 'board', id: b, needFile: false },
+        { type: 'board', id: d, needFile: true },
+        { type: 'delete', id: c, deletedAt },
+      ]),
+    )
+  })
+})

@@ -18,13 +18,13 @@ import {
   latestServerTime,
   otherAccountBoards,
   parseBoardRow,
-  planPush,
   pullFrom,
   versionsToDelete,
   type BoardRow,
   type BoardRowData,
 } from './merge'
-import { db, docTimes, type SyncedBoard } from '../persistence/db'
+import { db, type SyncedBoard } from '../persistence/db'
+import { pendingPushes } from './pending'
 import { onLocalChange } from '../persistence/changes'
 import { useSaveStatus } from '../persistence/autosave'
 import { makeThumbnail } from '../persistence/thumbnail'
@@ -307,9 +307,7 @@ async function download(id: string, version: number): Promise<BoardDoc | null> {
 
 async function push(): Promise<boolean> {
   const c = client!
-  const [boards, times, tombstones, syncedRows] = await Promise.all([db.boards.toArray(), docTimes(), db.tombstones.toArray(), db.synced.toArray()])
-  const synced = new Map(syncedRows.map((s) => [s.id, s]))
-  const items = planPush(boards, times, tombstones, synced, userId)
+  const { items, synced } = await pendingPushes(userId)
   if (!items.length) return false
 
   interface Pending {
