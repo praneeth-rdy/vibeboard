@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { contentPath, decideRemote, latestServerTime, parseBoardRow, planPush, pullFrom, type BoardRow } from '../src/sync/merge'
+import { contentPath, decideRemote, latestServerTime, otherAccountBoards, parseBoardRow, planPush, pullFrom, versionsToDelete, type BoardRow } from '../src/sync/merge'
 
 const row = (over: Partial<BoardRow> = {}): BoardRow => ({
   id: 'b1',
@@ -59,14 +59,14 @@ describe('planPush', () => {
     ['edited', 40],
   ])
   const synced = new Map([
-    ['same', { metaUpdatedAt: 20, docUpdatedAt: 20 }],
-    ['renamed', { metaUpdatedAt: 25, docUpdatedAt: 5 }],
-    ['edited', { metaUpdatedAt: 35, docUpdatedAt: 35 }],
-    ['gone', { metaUpdatedAt: 50, docUpdatedAt: 50 }],
+    ['same', { userId: 'u1', metaUpdatedAt: 20, docUpdatedAt: 20 }],
+    ['renamed', { userId: 'u1', metaUpdatedAt: 25, docUpdatedAt: 5 }],
+    ['edited', { userId: 'u1', metaUpdatedAt: 35, docUpdatedAt: 35 }],
+    ['gone', { userId: 'u1', metaUpdatedAt: 50, docUpdatedAt: 50 }],
   ])
 
   it('pushes new and changed boards, uploading content only when it changed', () => {
-    expect(planPush(boards, docs, [], synced)).toEqual([
+    expect(planPush(boards, docs, [], synced, 'u1')).toEqual([
       { type: 'board', id: 'new', needFile: true },
       { type: 'board', id: 'renamed', needFile: false },
       { type: 'board', id: 'edited', needFile: true },
@@ -74,22 +74,22 @@ describe('planPush', () => {
   })
 
   it('pushes deletes newer than what was synced, as tombstones', () => {
-    expect(planPush([], new Map(), [{ id: 'gone', deletedAt: 60 }, { id: 'old', deletedAt: 1 }], synced)).toEqual([
+    expect(planPush([], new Map(), [{ id: 'gone', deletedAt: 60 }, { id: 'old', deletedAt: 1 }], synced, 'u1')).toEqual([
       { type: 'delete', id: 'gone', deletedAt: 60 },
       { type: 'delete', id: 'old', deletedAt: 1 },
     ])
-    expect(planPush([], new Map(), [{ id: 'gone', deletedAt: 50 }], synced)).toEqual([])
+    expect(planPush([], new Map(), [{ id: 'gone', deletedAt: 50 }], synced, 'u1')).toEqual([])
   })
 
   it('pushes local content that is newer than the account even when a remote rename won the row', () => {
-    const s = new Map([['b', { metaUpdatedAt: 100, docUpdatedAt: 50 }]])
-    expect(planPush([{ id: 'b', updatedAt: 100 }], new Map([['b', 80]]), [], s)).toEqual([{ type: 'board', id: 'b', needFile: true }])
+    const s = new Map([['b', { userId: 'u1', metaUpdatedAt: 100, docUpdatedAt: 50 }]])
+    expect(planPush([{ id: 'b', updatedAt: 100 }], new Map([['b', 80]]), [], s, 'u1')).toEqual([{ type: 'board', id: 'b', needFile: true }])
   })
 
   it('does not retry a too-large version until the content changes again', () => {
-    const s = new Map([['b', { metaUpdatedAt: 100, docUpdatedAt: 0, tooLargeAt: 100 }]])
-    expect(planPush([{ id: 'b', updatedAt: 100 }], new Map([['b', 100]]), [], s)).toEqual([])
-    expect(planPush([{ id: 'b', updatedAt: 120 }], new Map([['b', 120]]), [], s)).toEqual([{ type: 'board', id: 'b', needFile: true }])
+    const s = new Map([['b', { userId: 'u1', metaUpdatedAt: 100, docUpdatedAt: 0, tooLargeAt: 100 }]])
+    expect(planPush([{ id: 'b', updatedAt: 100 }], new Map([['b', 100]]), [], s, 'u1')).toEqual([])
+    expect(planPush([{ id: 'b', updatedAt: 120 }], new Map([['b', 120]]), [], s, 'u1')).toEqual([{ type: 'board', id: 'b', needFile: true }])
   })
 })
 
@@ -110,7 +110,72 @@ describe('rows and pull cursor', () => {
     expect(latestServerTime([], 'x')).toBe('x')
   })
 
-  it('stores content at <uid>/vibeboard/<boardId>.json', () => {
-    expect(contentPath('u1', 'b1')).toBe('u1/vibeboard/b1.json')
+  it('stores each content version at <uid>/vibeboard/<boardId>/<version>.json (folder[1] = uid, folder[2] = app)', () => {
+    const path = contentPath('u1', 'b1', 1734170000123)
+    expect(path).toBe('u1/vibeboard/b1/1734170000123.json')
+    const folders = path.split('/').slice(0, -1)
+    expect(folders[0]).toBe('u1')
+    expect(folders[1]).toBe('vibeboard')
+  })
+})
+
+describe('account switching', () => {
+  // u1 synced a and b on this browser; u2 signs in. c was never synced; d was created after.
+  const synced = new Map([
+    ['a', { userId: 'u1', metaUpdatedAt: 10, docUpdatedAt: 10 }],
+    ['b', { userId: 'u1', metaUpdatedAt: 20, docUpdatedAt: 20 }],
+  ])
+  const boards = [
+    { id: 'a', updatedAt: 10 },
+    { id: 'b', updatedAt: 99 },
+    { id: 'c', updatedAt: 30 },
+  ]
+
+  it('never pushes boards of a previous account into the new one, even when edited', () => {
+    expect(planPush(boards, new Map(), [], synced, 'u2')).toEqual([{ type: 'board', id: 'c', needFile: true }])
+  })
+
+  it('never pushes deletes of a previous account\'s boards into the new one', () => {
+    expect(planPush([], new Map(), [{ id: 'a', deletedAt: 50 }, { id: 'x', deletedAt: 50 }], synced, 'u2')).toEqual([{ type: 'delete', id: 'x', deletedAt: 50 }])
+  })
+
+  it('pushes them again, edits included, when their own account signs back in', () => {
+    expect(planPush(boards, new Map(), [], synced, 'u1')).toEqual([
+      { type: 'board', id: 'b', needFile: true },
+      { type: 'board', id: 'c', needFile: true },
+    ])
+  })
+
+  it('lists the other account\'s boards so the UI can mark them', () => {
+    const rows = [...synced].map(([id, s]) => ({ id, ...s })).concat([{ id: 'c', userId: 'u2', metaUpdatedAt: 30, docUpdatedAt: 30 }])
+    expect([...otherAccountBoards(rows, 'u2')].sort()).toEqual(['a', 'b'])
+    expect([...otherAccountBoards(rows, 'u1')]).toEqual(['c'])
+  })
+})
+
+describe('content versions after a push', () => {
+  it('removes the replaced version only once the newer row is accepted', () => {
+    expect(versionsToDelete({ prev: 100, uploaded: 200, accepted: true, deleted: false })).toEqual([100])
+    expect(versionsToDelete({ prev: 0, uploaded: 200, accepted: true, deleted: false })).toEqual([])
+    expect(versionsToDelete({ prev: 200, uploaded: 200, accepted: true, deleted: false })).toEqual([])
+  })
+
+  it('keeps the current version when only the metadata changed', () => {
+    expect(versionsToDelete({ prev: 100, accepted: true, deleted: false })).toEqual([])
+  })
+
+  it('removes our fresh upload, never the other device\'s version, when our row loses', () => {
+    expect(versionsToDelete({ prev: 100, uploaded: 200, accepted: false, deleted: false })).toEqual([200])
+    expect(versionsToDelete({ prev: 100, accepted: false, deleted: false })).toEqual([])
+  })
+
+  it('removes the last version after an accepted delete, and nothing after a rejected one', () => {
+    expect(versionsToDelete({ prev: 100, accepted: true, deleted: true })).toEqual([100])
+    expect(versionsToDelete({ prev: 100, accepted: false, deleted: true })).toEqual([])
+  })
+
+  it('a row always names the version it was written with, so pulls download that exact file', () => {
+    const r = parseBoardRow({ id: 'b1', deleted: false, updated_at: 300, data: { name: 'n', createdAt: 1, docUpdatedAt: 250 }, server_updated_at: 't' })!
+    expect(contentPath('u1', r.id, r.data!.docUpdatedAt)).toBe('u1/vibeboard/b1/250.json')
   })
 })

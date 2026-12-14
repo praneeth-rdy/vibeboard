@@ -3,8 +3,12 @@
  * No Dexie, no Supabase, no DOM, so it is unit-tested directly (tests/sync-merge.test.ts).
  *
  * Model: each board is one `sync_items` row (kind 'board', id = board id) whose `updated_at` is the
- * board's `updatedAt` (or the tombstone's `deletedAt`), plus a Storage file with the board's content.
- * Last writer wins on `updated_at`, per board.
+ * board's `updatedAt` (or the tombstone's `deletedAt`), plus a versioned Storage file with the board's
+ * content at `<uid>/vibeboard/<boardId>/<docUpdatedAt>.json`. The row names the exact version, so a
+ * row is never paired with another device's file. Last writer wins on `updated_at`, per board.
+ *
+ * Each board belongs to the account it was first synced with (`SyncedState.userId`). Boards that
+ * belong to another account are never pushed into, or overwritten from, the signed-in one.
  */
 
 export const BOARD_KIND = 'board'
@@ -13,7 +17,7 @@ export const BOARD_KIND = 'board'
 export interface BoardRowData {
   name: string
   createdAt: number
-  /** updatedAt of the content in the Storage file `<uid>/vibeboard/<id>.json` */
+  /** content version: the Storage file is `<uid>/vibeboard/<id>/<docUpdatedAt>.json` (0 = none) */
   docUpdatedAt: number
   /** the content was over the Storage limit and was never uploaded at this version */
   tooLarge?: boolean
@@ -28,6 +32,8 @@ export interface BoardRow {
 }
 
 export interface SyncedState {
+  /** the account this board belongs to */
+  userId: string
   metaUpdatedAt: number
   /** content version the account has */
   docUpdatedAt: number
@@ -94,10 +100,12 @@ export function planPush(
   docTimes: Map<string, number>,
   tombstones: { id: string; deletedAt: number }[],
   synced: Map<string, SyncedState>,
+  userId: string,
 ): PushItem[] {
   const out: PushItem[] = []
   for (const b of boards) {
     const s = synced.get(b.id)
+    if (s && s.userId !== userId) continue
     const doc = docTimes.get(b.id) ?? b.updatedAt
     if (!s) {
       out.push({ type: 'board', id: b.id, needFile: true })
@@ -110,6 +118,7 @@ export function planPush(
   }
   for (const t of tombstones) {
     const s = synced.get(t.id)
+    if (s && s.userId !== userId) continue
     if (s && t.deletedAt <= s.metaUpdatedAt) continue
     out.push({ type: 'delete', id: t.id, deletedAt: t.deletedAt })
   }
@@ -141,4 +150,23 @@ export function latestServerTime(rows: { server_updated_at: string }[], prev: st
 /** Storage limit of the `sync` bucket. */
 export const MAX_FILE_BYTES = 25 * 1024 * 1024
 
-export const contentPath = (userId: string, boardId: string) => `${userId}/vibeboard/${boardId}.json`
+/** Storage RLS checks folder[1] = uid and folder[2] = app, so the path must start `<uid>/vibeboard/`. */
+export const contentPath = (userId: string, boardId: string, version: number) => `${userId}/vibeboard/${boardId}/${version}.json`
+
+/** Board ids on this device that belong to an account other than `userId`. */
+export function otherAccountBoards(synced: { id: string; userId: string }[], userId: string): Set<string> {
+  return new Set(synced.filter((s) => s.userId !== userId).map((s) => s.id))
+}
+
+/**
+ * Which content versions to remove after a row upsert. Only once the server has accepted our row is
+ * the version it replaced unreferenced; if the row was rejected (a newer edit won), our fresh upload
+ * is the orphan instead.
+ */
+export function versionsToDelete(o: { prev: number; uploaded?: number; accepted: boolean; deleted: boolean }): number[] {
+  if (o.accepted) {
+    if (o.deleted) return o.prev > 0 ? [o.prev] : []
+    return o.uploaded !== undefined && o.prev > 0 && o.prev !== o.uploaded ? [o.prev] : []
+  }
+  return o.uploaded !== undefined && o.uploaded !== o.prev ? [o.uploaded] : []
+}

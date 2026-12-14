@@ -19,6 +19,8 @@ export interface SyncState {
   stopped?: 'appDeleted' | 'accountDeleting'
   /** boards whose content is over the Storage limit */
   tooLarge: Record<string, true>
+  /** boards on this device that belong to a different account than the signed-in one; not synced */
+  otherAccount: Record<string, true>
   /** bumps per board when sync changed it locally, so an open board can reload */
   epochs: Record<string, number>
 }
@@ -26,6 +28,7 @@ export interface SyncState {
 export const useSync = create<SyncState>(() => ({
   status: SYNC_CONFIGURED ? 'signedOut' : 'hidden',
   tooLarge: {},
+  otherAccount: {},
   epochs: {},
 }))
 

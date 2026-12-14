@@ -213,7 +213,7 @@ function BoardCard({ b, onChange }: { b: BoardMeta; onChange: () => void }) {
             <div className="truncate text-[13px] font-medium">{b.name}</div>
           )}
           <div className="text-[12px] text-[var(--muted)]">Edited {ago(b.updatedAt)}</div>
-          <TooLargeNote id={b.id} />
+          <SyncNote id={b.id} />
         </div>
         <Popover
           align="end"
@@ -283,9 +283,20 @@ function BoardCard({ b, onChange }: { b: BoardMeta; onChange: () => void }) {
   )
 }
 
-/** Quiet per-board note for signed-in people when a board is over the 25 MB sync limit. */
-function TooLargeNote({ id }: { id: string }) {
-  const tooLarge = useSync((s) => isSignedIn(s.status) && !!s.tooLarge[id])
-  if (!tooLarge) return null
-  return <div className="text-[12px] text-[var(--muted)]" title="Boards over 25 MB, usually from large images, stay in this browser only.">Too large to sync</div>
+/** Quiet per-board notes for signed-in people: over the 25 MB limit, or synced with a different account. */
+function SyncNote({ id }: { id: string }) {
+  const note = useSync((s) => (!isSignedIn(s.status) ? null : s.otherAccount[id] ? 'other' : s.tooLarge[id] ? 'large' : null))
+  if (note === 'other')
+    return (
+      <div className="text-[12px] text-[var(--muted)]" title="This board was synced with a different account on this browser. It stays here and syncs again when that account signs in.">
+        Synced with another account
+      </div>
+    )
+  if (note === 'large')
+    return (
+      <div className="text-[12px] text-[var(--muted)]" title="Boards over 25 MB, usually from large images, stay in this browser only.">
+        Too large to sync
+      </div>
+    )
+  return null
 }

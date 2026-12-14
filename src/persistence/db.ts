@@ -6,15 +6,17 @@ import { emitLocalChange } from './changes'
 /** What this device last pushed to (or pulled from) the signed-in account for a board. Used only by sync. */
 export interface SyncedBoard {
   id: string
+  /** the account this board belongs to; it is never pushed into another account */
+  userId: string
   /** board.updatedAt (or tombstone deletedAt) as last synced: the sync_items row's updated_at */
   metaUpdatedAt: number
-  /** doc.updatedAt of the content file the account has */
+  /** content version the account has: file `<uid>/vibeboard/<id>/<docUpdatedAt>.json` (0 = none) */
   docUpdatedAt: number
   /** doc.updatedAt of a version that was over the Storage limit and was not uploaded */
   tooLargeAt?: number
 }
 
-/** Key/value bookkeeping for sync: `userId` (whose account the `synced` table describes) and `lastPulled`. */
+/** Key/value bookkeeping for sync: `lastPulled:<userId>` per account. */
 export interface SyncMetaRow {
   key: string
   value: string
