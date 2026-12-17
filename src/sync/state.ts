@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { clearStaleBuildFlag, recoverFromStaleBuild } from './staleBuild'
 import { SYNC_CONFIGURED, hasAuthCookie } from './config'
 
 /**
@@ -52,13 +53,22 @@ export function startSync() {
   useSync.setState({ status: navigator.onLine ? 'starting' : 'offline' })
   const loading = import('./engine')
   engine = loading
-  loading
-    .then((m) => m.start())
-    .catch(() => {
-      // Never keep a rejected import around: the next online/focus event tries again.
+  loading.then(
+    (m) => {
+      clearStaleBuildFlag()
+      return m.start().catch(() => {
+        if (engine === loading) engine = null
+        useSync.setState({ status: navigator.onLine ? 'error' : 'offline' })
+      })
+    },
+    async () => {
+      // Never keep a rejected import around: the next online/focus event tries again. Online, it's
+      // usually an old cached copy whose engine file a deploy replaced: reload into the new version.
       if (engine === loading) engine = null
+      if (navigator.onLine && (await recoverFromStaleBuild())) return
       useSync.setState({ status: navigator.onLine ? 'error' : 'offline' })
-    })
+    },
+  )
 }
 
 /** Cheap listeners (a cookie check, no request) that start sync once it can: back online, focus, visible. */
