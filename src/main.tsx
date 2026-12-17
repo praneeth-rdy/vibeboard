@@ -7,6 +7,7 @@ import { useBoard } from './model/store'
 import { clearMeasureCache } from './model/text'
 import { relayoutAll } from './model/commands'
 import { startSync } from './sync/state'
+import { reloadOnStaleChunks } from './lib/staleChunks'
 
 document.documentElement.classList.toggle('dark', useUi.getState().dark)
 
@@ -20,6 +21,8 @@ document.fonts?.ready.then(() => {
 // Optional account sync: only when the auth cookie is present does this load Supabase (a separate chunk).
 // Signed-out visitors make no request.
 startSync()
+
+reloadOnStaleChunks()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

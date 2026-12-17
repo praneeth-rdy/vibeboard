@@ -79,6 +79,12 @@ export default defineConfig({
         // so signed-out visitors never download it. Offline edits sync once the engine loads back online.
         globIgnores: ['**/engine-*.js'],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
+        // New versions apply on the next reload: the new worker takes over as soon as it's installed
+        // instead of waiting for every tab to close. src/main.tsx reloads once if an open old page
+        // then can't load one of its own files.
+        skipWaiting: true,
+        clientsClaim: true,
+        cleanupOutdatedCaches: true,
       },
       manifest: {
         name: 'vibeboard',
