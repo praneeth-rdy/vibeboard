@@ -45,7 +45,12 @@ export interface LocalBoard {
   meta?: { updatedAt: number }
   docUpdatedAt?: number
   tombstone?: { deletedAt: number }
+  /** the account this board belongs to on this device (from the `synced` table); none = local only */
+  ownerId?: string
 }
+
+/** True when the board belongs to an account other than the signed-in one: it must not be pushed, overwritten or deleted. */
+export const ownedByOther = (ownerId: string | undefined, userId: string) => ownerId !== undefined && ownerId !== userId
 
 export type RemoteDecision =
   | { action: 'skip' }
@@ -79,7 +84,8 @@ export function localTime(local: LocalBoard): number {
 }
 
 /** Should a pulled row replace what this device has? Only when it is strictly newer. */
-export function decideRemote(row: BoardRow, local: LocalBoard): RemoteDecision {
+export function decideRemote(row: BoardRow, local: LocalBoard, userId: string): RemoteDecision {
+  if (ownedByOther(local.ownerId, userId)) return { action: 'skip' }
   if (row.updated_at <= localTime(local)) return { action: 'skip' }
   if (row.deleted) return { action: 'delete' }
   if (!row.data) return { action: 'skip' }
@@ -105,7 +111,7 @@ export function planPush(
   const out: PushItem[] = []
   for (const b of boards) {
     const s = synced.get(b.id)
-    if (s && s.userId !== userId) continue
+    if (ownedByOther(s?.userId, userId)) continue
     const doc = docTimes.get(b.id) ?? b.updatedAt
     if (!s) {
       out.push({ type: 'board', id: b.id, needFile: true })
@@ -118,7 +124,7 @@ export function planPush(
   }
   for (const t of tombstones) {
     const s = synced.get(t.id)
-    if (s && s.userId !== userId) continue
+    if (ownedByOther(s?.userId, userId)) continue
     if (s && t.deletedAt <= s.metaUpdatedAt) continue
     out.push({ type: 'delete', id: t.id, deletedAt: t.deletedAt })
   }

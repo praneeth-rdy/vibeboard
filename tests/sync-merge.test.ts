@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { contentPath, decideRemote, latestServerTime, otherAccountBoards, parseBoardRow, planPush, pullFrom, versionsToDelete, type BoardRow } from '../src/sync/merge'
+import { contentPath, decideRemote, ownedByOther, latestServerTime, otherAccountBoards, parseBoardRow, planPush, pullFrom, versionsToDelete, type BoardRow } from '../src/sync/merge'
 
 const row = (over: Partial<BoardRow> = {}): BoardRow => ({
   id: 'b1',
@@ -12,36 +12,36 @@ const row = (over: Partial<BoardRow> = {}): BoardRow => ({
 
 describe('decideRemote', () => {
   it('creates a board this device does not have, with its content', () => {
-    expect(decideRemote(row(), {})).toEqual({ action: 'apply', needFile: true })
+    expect(decideRemote(row(), {}, 'u1')).toEqual({ action: 'apply', needFile: true })
   })
 
   it('skips rows that are not newer than the local copy (last writer wins, echoes ignored)', () => {
-    expect(decideRemote(row({ updated_at: 200 }), { meta: { updatedAt: 200 }, docUpdatedAt: 150 })).toEqual({ action: 'skip' })
-    expect(decideRemote(row({ updated_at: 100 }), { meta: { updatedAt: 200 }, docUpdatedAt: 150 })).toEqual({ action: 'skip' })
+    expect(decideRemote(row({ updated_at: 200 }), { meta: { updatedAt: 200 }, docUpdatedAt: 150 }, 'u1')).toEqual({ action: 'skip' })
+    expect(decideRemote(row({ updated_at: 100 }), { meta: { updatedAt: 200 }, docUpdatedAt: 150 }, 'u1')).toEqual({ action: 'skip' })
   })
 
   it('applies a newer rename without downloading unchanged content', () => {
-    expect(decideRemote(row(), { meta: { updatedAt: 160 }, docUpdatedAt: 150 })).toEqual({ action: 'apply', needFile: false })
+    expect(decideRemote(row(), { meta: { updatedAt: 160 }, docUpdatedAt: 150 }, 'u1')).toEqual({ action: 'apply', needFile: false })
   })
 
   it('downloads content when the remote content is newer', () => {
-    expect(decideRemote(row(), { meta: { updatedAt: 120 }, docUpdatedAt: 120 })).toEqual({ action: 'apply', needFile: true })
+    expect(decideRemote(row(), { meta: { updatedAt: 120 }, docUpdatedAt: 120 }, 'u1')).toEqual({ action: 'apply', needFile: true })
   })
 
   it('applies a newer remote delete, and ignores an older one', () => {
-    expect(decideRemote(row({ deleted: true, data: null, updated_at: 300 }), { meta: { updatedAt: 200 }, docUpdatedAt: 200 })).toEqual({ action: 'delete' })
-    expect(decideRemote(row({ deleted: true, data: null, updated_at: 100 }), { meta: { updatedAt: 200 }, docUpdatedAt: 200 })).toEqual({ action: 'skip' })
+    expect(decideRemote(row({ deleted: true, data: null, updated_at: 300 }), { meta: { updatedAt: 200 }, docUpdatedAt: 200 }, 'u1')).toEqual({ action: 'delete' })
+    expect(decideRemote(row({ deleted: true, data: null, updated_at: 100 }), { meta: { updatedAt: 200 }, docUpdatedAt: 200 }, 'u1')).toEqual({ action: 'skip' })
   })
 
   it('keeps a local delete over an older remote edit, but a newer edit brings the board back', () => {
-    expect(decideRemote(row({ updated_at: 200 }), { tombstone: { deletedAt: 250 } })).toEqual({ action: 'skip' })
-    expect(decideRemote(row({ updated_at: 300 }), { tombstone: { deletedAt: 250 } })).toEqual({ action: 'apply', needFile: true })
+    expect(decideRemote(row({ updated_at: 200 }), { tombstone: { deletedAt: 250 } }, 'u1')).toEqual({ action: 'skip' })
+    expect(decideRemote(row({ updated_at: 300 }), { tombstone: { deletedAt: 250 } }, 'u1')).toEqual({ action: 'apply', needFile: true })
   })
 
   it('never creates an empty board from a row whose content was too large to upload', () => {
     const big = row({ data: { name: 'Big', createdAt: 1, docUpdatedAt: 0, tooLarge: true } })
-    expect(decideRemote(big, {})).toEqual({ action: 'skip' })
-    expect(decideRemote(big, { meta: { updatedAt: 100 }, docUpdatedAt: 100 })).toEqual({ action: 'apply', needFile: false })
+    expect(decideRemote(big, {}, 'u1')).toEqual({ action: 'skip' })
+    expect(decideRemote(big, { meta: { updatedAt: 100 }, docUpdatedAt: 100 }, 'u1')).toEqual({ action: 'apply', needFile: false })
   })
 })
 
@@ -177,5 +177,20 @@ describe('content versions after a push', () => {
   it('a row always names the version it was written with, so pulls download that exact file', () => {
     const r = parseBoardRow({ id: 'b1', deleted: false, updated_at: 300, data: { name: 'n', createdAt: 1, docUpdatedAt: 250 }, server_updated_at: 't' })!
     expect(contentPath('u1', r.id, r.data!.docUpdatedAt)).toBe('u1/vibeboard/b1/250.json')
+  })
+})
+
+describe('ownership guard', () => {
+  it('only boards of another account are guarded; local-only boards belong to whoever signs in', () => {
+    expect(ownedByOther('a', 'b')).toBe(true)
+    expect(ownedByOther('a', 'a')).toBe(false)
+    expect(ownedByOther(undefined, 'b')).toBe(false)
+  })
+
+  it("never lets another account's rows overwrite or delete a board", () => {
+    const local = { meta: { updatedAt: 10 }, docUpdatedAt: 10, ownerId: 'a' }
+    expect(decideRemote(row({ updated_at: 999 }), local, 'b')).toEqual({ action: 'skip' })
+    expect(decideRemote(row({ updated_at: 999, deleted: true, data: null }), local, 'b')).toEqual({ action: 'skip' })
+    expect(decideRemote(row({ updated_at: 999 }), local, 'a')).toEqual({ action: 'apply', needFile: true })
   })
 })

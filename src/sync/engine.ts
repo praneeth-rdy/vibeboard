@@ -241,9 +241,8 @@ function openBoardBusy(id: string) {
 async function applyRow(row: BoardRow): Promise<boolean> {
   const id = row.id
   const [meta, doc, tombstone, owner] = await Promise.all([db.boards.get(id), db.docs.get(id), db.tombstones.get(id), db.synced.get(id)])
-  // Never let one account's rows overwrite a board that belongs to another account.
-  if (owner && owner.userId !== userId) return false
-  const decision = decideRemote(row, { meta, docUpdatedAt: doc?.updatedAt, tombstone })
+  // decideRemote never lets one account's rows overwrite or delete a board that belongs to another account.
+  const decision = decideRemote(row, { meta, docUpdatedAt: doc?.updatedAt, tombstone, ownerId: owner?.userId }, userId)
   if (decision.action === 'skip' || openBoardBusy(id)) return false
 
   if (decision.action === 'delete') {
